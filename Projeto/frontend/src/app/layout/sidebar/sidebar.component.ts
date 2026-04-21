@@ -144,6 +144,18 @@ export class SidebarComponent {
         { label: 'Explosão OV→OP', icon: '💥', route: '/execucao/explosao' },
         { label: 'Totem Apontam.', icon: '📱', route: '/execucao/apontamento-totem' },
       ]
+    },
+    {
+      label: 'Configurações',
+      items: [
+        { label: 'Configurações', icon: '⚙️', route: '/configuracoes' },
+      ]
+    },
+    {
+      label: 'Ajuda',
+      items: [
+        { label: 'Documentação', icon: '📖', route: '/ajuda' },
+      ]
     }
   ];
 }

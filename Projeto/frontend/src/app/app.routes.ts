@@ -50,5 +50,13 @@ export const routes: Routes = [
       { path: 'apontamento-totem', loadComponent: () => import('./features/execucao/apontamento-totem/apontamento-totem.component').then(m => m.ApontamentoTotemComponent) },
     ]
   },
+  {
+    path: 'configuracoes',
+    loadComponent: () => import('./features/configuracoes/configuracoes.component').then(m => m.ConfiguracoesComponent)
+  },
+  {
+    path: 'ajuda',
+    loadComponent: () => import('./features/ajuda/ajuda.component').then(m => m.AjudaComponent)
+  },
   { path: '**', redirectTo: 'producao/gantt' }
 ];
