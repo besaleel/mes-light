@@ -86,6 +86,9 @@ export class SidebarComponent {
     {
       label: 'Produção',
       items: [
+        { label: 'Gantt Produção', icon: '📊', route: '/producao/gantt' },
+        { label: 'Sequenciador', icon: '🔀', route: '/producao/sequenciador' },
+        { label: 'Dashboard OEE', icon: '📈', route: '/producao/dashboard-oee' },
         { label: 'Calendário', icon: '🗓', route: '/producao/calendario' },
       ]
     },

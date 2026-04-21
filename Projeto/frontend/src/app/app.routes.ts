@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
 
 export const routes: Routes = [
-  { path: '', redirectTo: 'cadastros/unidade-medida', pathMatch: 'full' },
+  { path: '', redirectTo: 'producao/gantt', pathMatch: 'full' },
   {
     path: 'cadastros',
     children: [
@@ -30,6 +30,9 @@ export const routes: Routes = [
   {
     path: 'producao',
     children: [
+      { path: 'gantt', loadComponent: () => import('./features/producao/gantt/gantt.component').then(m => m.GanttComponent) },
+      { path: 'sequenciador', loadComponent: () => import('./features/producao/sequenciador/sequenciador.component').then(m => m.SequenciadorComponent) },
+      { path: 'dashboard-oee', loadComponent: () => import('./features/producao/dashboard-oee/dashboard-oee.component').then(m => m.DashboardOeeComponent) },
       { path: 'calendario', loadComponent: () => import('./features/producao/calendario-producao/calendario-producao.component').then(m => m.CalendarioProducaoComponent) },
     ]
   },
@@ -47,5 +50,5 @@ export const routes: Routes = [
       { path: 'apontamento-totem', loadComponent: () => import('./features/execucao/apontamento-totem/apontamento-totem.component').then(m => m.ApontamentoTotemComponent) },
     ]
   },
-  { path: '**', redirectTo: 'cadastros/unidade-medida' }
+  { path: '**', redirectTo: 'producao/gantt' }
 ];
