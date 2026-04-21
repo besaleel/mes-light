@@ -133,7 +133,7 @@ interface TipoDefeito {
       </div>
     }
   `,
-  styles: [`:host { display: block; } .modal-body { overflow: visible; }`]
+  styles: [`:host { display: block; } .modal { overflow: visible; } .modal-body { overflow: visible; } .modal-footer { position: relative; z-index: 0; }`]
 })
 export class TipoDefeitoComponent implements OnInit {
   private api = inject(ApiService);
