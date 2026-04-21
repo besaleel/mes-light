@@ -133,7 +133,7 @@ interface TipoDefeito {
       </div>
     }
   `,
-  styles: [`:host { display: block; }`]
+  styles: [`:host { display: block; } .modal-body { overflow: visible; }`]
 })
 export class TipoDefeitoComponent implements OnInit {
   private api = inject(ApiService);
@@ -173,7 +173,7 @@ export class TipoDefeitoComponent implements OnInit {
   editing = false;
   editId = 0;
 
-  classificacoes = ['DIMENSIONAL', 'VISUAL', 'QUIMICO', 'MECANICO'];
+  classificacoes = ['REFUGO', 'RETRABALHO'];
 
   form: FormGroup = this.fb.group({
     codigo: ['', Validators.required],
