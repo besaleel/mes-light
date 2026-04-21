@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MES Light — Estrutura de Telas</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+
+:root {
+  --bg:       #0f1117;
+  --surface:  #181c26;
+  --surf2:    #1e2433;
+  --border:   #2a3047;
+  --accent:   #3b82f6;
+  --cyan:     #06b6d4;
+  --green:    #10b981;
+  --amber:    #f59e0b;
+  --violet:   #8b5cf6;
+  --red:      #ef4444;
+  --text:     #e2e8f0;
+  --muted:    #64748b;
+  --label:    #94a3b8;
+  --mono:     'IBM Plex Mono', monospace;
+  --sans:     'IBM Plex Sans', sans-serif;
+}
+
+*{ box-sizing:border-box; margin:0; padding:0; }
+
+body{
+  background:var(--bg); color:var(--text);
+  font-family:var(--sans); font-size:14px; line-height:1.6;
+}
+
+/* ── HEADER ── */
+header{
+  background:var(--surface); border-bottom:1px solid var(--border);
+  padding:40px 60px 32px; position:relative; overflow:hidden;
+}
+header::before{
+  content:''; position:absolute; top:-80px; right:-80px;
+  width:380px; height:380px;
+  background:radial-gradient(circle,rgba(139,92,246,0.07) 0%,transparent 70%);
+  pointer-events:none;
+}
+.tag{
+  display:inline-block; font-family:var(--mono); font-size:10px;
+  font-weight:600; letter-spacing:.12em; text-transform:uppercase;
+  color:var(--violet); background:rgba(139,92,246,.1);
+  border:1px solid rgba(139,92,246,.25); border-radius:3px;
+  padding:3px 8px; margin-bottom:16px;
+}
+h1{ font-size:28px; font-weight:600; letter-spacing:-.02em; line-height:1.2; margin-bottom:6px; }
+header p{ color:var(--muted); font-size:13px; }
+.meta-row{ display:flex; gap:24px; margin-top:20px; flex-wrap:wrap; }
+.meta-item{ display:flex; align-items:center; gap:6px; font-family:var(--mono); font-size:11px; color:var(--label); }
+.dot{ width:6px; height:6px; border-radius:50%; }
+.dot-g{ background:var(--green); }
+.dot-a{ background:var(--amber); }
+.dot-v{ background:var(--violet); }
+.dot-c{ background:var(--cyan); }
+
+/* ── NAV ── */
+nav{
+  background:var(--surface); border-bottom:1px solid var(--border);
+  padding:0 60px; display:flex; overflow-x:auto; gap:0;
+}
+nav a{
+  display:block; padding:13px 16px; font-family:var(--mono);
+  font-size:11px; font-weight:500; letter-spacing:.05em;
+  text-decoration:none; color:var(--muted);
+  border-bottom:2px solid transparent; white-space:nowrap;
+  transition:color .15s,border-color .15s;
+}
+nav a:hover{ color:var(--text); }
+nav a.active{ color:var(--violet); border-bottom-color:var(--violet); }
+
+/* ── LAYOUT ── */
+main{ padding:48px 60px 0; max-width:1120px; }
+section{ margin-bottom:72px; }
+
+/* ── SECTION HEADER ── */
+.sh{
+  display:flex; align-items:center; gap:12px;
+  margin-bottom:28px; padding-bottom:16px;
+  border-bottom:1px solid var(--border);
+}
+.sh-icon{
+  width:34px; height:34px; border-radius:9px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:15px; flex-shrink:0;
+}
+.ic-g{ background:rgba(16,185,129,.1); border:1px solid rgba(16,185,129,.2); }
+.ic-b{ background:rgba(59,130,246,.1); border:1px solid rgba(59,130,246,.2); }
+.ic-a{ background:rgba(245,158,11,.1); border:1px solid rgba(245,158,11,.2); }
+.ic-v{ background:rgba(139,92,246,.1); border:1px solid rgba(139,92,246,.2); }
+.ic-c{ background:rgba(6,182,212,.1);  border:1px solid rgba(6,182,212,.2); }
+.ic-r{ background:rgba(239,68,68,.1);  border:1px solid rgba(239,68,68,.2); }
+
+h2{ font-size:16px; font-weight:600; }
+.sh-count{ margin-left:auto; font-family:var(--mono); font-size:11px; color:var(--muted); }
+
+/* ── DIFFICULTY BADGE ── */
+.diff{
+  display:inline-flex; align-items:center; gap:5px;
+  font-family:var(--mono); font-size:10px; font-weight:600;
+  letter-spacing:.08em; padding:3px 8px; border-radius:3px;
+  text-transform:uppercase; white-space:nowrap;
+}
+.d1{ background:rgba(16,185,129,.1); color:#6ee7b7; border:1px solid rgba(16,185,129,.25); }
+.d2{ background:rgba(59,130,246,.1); color:#93c5fd; border:1px solid rgba(59,130,246,.25); }
+.d3{ background:rgba(245,158,11,.1); color:#fcd34d; border:1px solid rgba(245,158,11,.25); }
+.d4{ background:rgba(239,68,68,.1);  color:#fca5a5; border:1px solid rgba(239,68,68,.25); }
+
+/* ── SCREEN CARDS ── */
+.screen-list{ display:flex; flex-direction:column; gap:16px; }
+
+.sc{
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:11px; overflow:hidden;
+  transition:border-color .15s;
+}
+.sc:hover{ border-color:rgba(139,92,246,.35); }
+
+.sc-head{
+  padding:16px 20px; display:flex; align-items:center; gap:12px;
+  border-bottom:1px solid var(--border); cursor:pointer;
+}
+.sc-num{
+  font-family:var(--mono); font-size:10px; font-weight:600;
+  color:var(--muted); width:28px; flex-shrink:0;
+}
+.sc-name{ font-size:13px; font-weight:600; color:var(--text); flex:1; }
+.sc-tag{
+  font-family:var(--mono); font-size:10px; color:var(--muted);
+  background:var(--surf2); border:1px solid var(--border);
+  border-radius:3px; padding:2px 7px;
+}
+.sc-body{ padding:20px; display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+@media(max-width:700px){ .sc-body{ grid-template-columns:1fr; } }
+
+.sc-block h4{
+  font-family:var(--mono); font-size:10px; font-weight:600;
+  letter-spacing:.1em; text-transform:uppercase;
+  color:var(--muted); margin-bottom:10px;
+}
+.sc-block p{ font-size:12px; color:var(--label); line-height:1.65; margin-bottom:6px; }
+.sc-block p:last-child{ margin-bottom:0; }
+
+/* pill list */
+.pill-list{ display:flex; flex-wrap:wrap; gap:6px; margin-top:4px; }
+.pill{
+  font-family:var(--mono); font-size:10px;
+  background:var(--surf2); border:1px solid var(--border);
+  border-radius:4px; padding:3px 8px; color:var(--label);
+}
+.pill.field { color:#93c5fd; border-color:rgba(59,130,246,.2); background:rgba(59,130,246,.06); }
+.pill.action{ color:#6ee7b7; border-color:rgba(16,185,129,.2); background:rgba(16,185,129,.06); }
+.pill.rule  { color:#fcd34d; border-color:rgba(245,158,11,.2); background:rgba(245,158,11,.06); }
+.pill.nav   { color:#c4b5fd; border-color:rgba(139,92,246,.2); background:rgba(139,92,246,.06); }
+
+/* wireframe mini */
+.wf{
+  background:var(--bg); border:1px solid var(--border);
+  border-radius:8px; padding:14px; font-family:var(--mono);
+  font-size:10.5px; color:var(--muted); line-height:1.7;
+  overflow-x:auto; white-space:pre;
+}
+.wf-h{ color:var(--cyan); }
+.wf-b{ color:#c4b5fd; }
+.wf-a{ color:#6ee7b7; }
+.wf-g{ color:var(--muted); }
+.wf-r{ color:#fca5a5; }
+
+/* full-width body */
+.sc-body-full{ padding:20px; display:flex; flex-direction:column; gap:16px; }
+.sc-body-3{ padding:20px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; }
+@media(max-width:860px){ .sc-body-3{ grid-template-columns:1fr 1fr; } }
+
+/* overview map */
+.ov-grid{
+  display:grid; grid-template-columns:repeat(4,1fr); gap:12px;
+  margin-bottom:24px;
+}
+@media(max-width:800px){ .ov-grid{ grid-template-columns:repeat(2,1fr); } }
+.ov-card{
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:9px; padding:16px;
+}
+.ov-label{ font-family:var(--mono); font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-bottom:8px; }
+.ov-count{ font-size:28px; font-weight:600; color:var(--text); margin-bottom:4px; }
+.ov-desc{ font-size:11px; color:var(--muted); }
+.ov-bar{ height:3px; border-radius:2px; margin-top:12px; }
+
+/* note */
+.note{
+  background:rgba(59,130,246,.05); border:1px solid rgba(59,130,246,.2);
+  border-radius:8px; padding:12px 16px; font-size:12px;
+  color:#93c5fd; display:flex; gap:8px; align-items:flex-start;
+  margin-top:16px;
+}
+.note.warn{ background:rgba(245,158,11,.05); border-color:rgba(245,158,11,.2); color:#fcd34d; }
+.note-icon{ flex-shrink:0; margin-top:1px; }
+
+/* footer */
+footer{
+  margin-top:80px; padding:32px 60px;
+  border-top:1px solid var(--border);
+  font-family:var(--mono); font-size:11px; color:var(--muted);
+  display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="tag">Estrutura de Telas · v2.0</div>
+  <h1>MES Light — Estrutura de Telas</h1>
+  <p>Mapeamento completo de interfaces por grau de dificuldade de implementação</p>
+  <div class="meta-row">
+    <div class="meta-item"><span class="dot dot-g"></span> 25 telas mapeadas</div>
+    <div class="meta-item"><span class="dot dot-g"></span> Nível 1 — Simples (10 telas)</div>
+    <div class="meta-item"><span class="dot dot-c"></span> Nível 2 — Intermediário (8 telas)</div>
+    <div class="meta-item"><span class="dot dot-a"></span> Nível 3 — Avançado (5 telas)</div>
+    <div class="meta-item"><span class="dot dot-v"></span> Nível 4 — Complexo (2 telas)</div>
+  </div>
+</header>
+
+<nav>
+  <a href="#visao" class="active">Visão Geral</a>
+  <a href="#n1">Nível 1 · Simples</a>
+  <a href="#n2">Nível 2 · Intermediário</a>
+  <a href="#n3">Nível 3 · Avançado</a>
+  <a href="#n4">Nível 4 · Complexo</a>
+</nav>
+
+<main>
+
+<!-- ═══════════════════════════ VISÃO GERAL ════════════════════════════ -->
+<section id="visao">
+  <div class="sh">
+    <div class="sh-icon ic-v">⬡</div>
+    <h2>Visão Geral</h2>
+    <span class="sh-count">25 telas · 4 níveis de dificuldade</span>
+  </div>
+
+  <div class="ov-grid">
+    <div class="ov-card">
+      <div class="ov-label">Nível 1 — Simples</div>
+      <div class="ov-count" style="color:#6ee7b7">10</div>
+      <div class="ov-desc">Cadastros básicos: CRUD simples, formulários de uma entidade, sem lógica complexa</div>
+      <div class="ov-bar" style="background:var(--green)"></div>
+    </div>
+    <div class="ov-card">
+      <div class="ov-label">Nível 2 — Intermediário</div>
+      <div class="ov-count" style="color:#93c5fd">8</div>
+      <div class="ov-desc">Cadastros com relacionamentos, listas com filtros, formulários com lookup e validações</div>
+      <div class="ov-bar" style="background:var(--accent)"></div>
+    </div>
+    <div class="ov-card">
+      <div class="ov-label">Nível 3 — Avançado</div>
+      <div class="ov-count" style="color:#fcd34d">5</div>
+      <div class="ov-desc">Fluxos multi-etapa, lógica de negócio no frontend, estados dinâmicos, operações transacionais</div>
+      <div class="ov-bar" style="background:var(--amber)"></div>
+    </div>
+    <div class="ov-card">
+      <div class="ov-label">Nível 4 — Complexo</div>
+      <div class="ov-count" style="color:#fca5a5">2</div>
+      <div class="ov-desc">Dashboards com cálculos em tempo real, sequenciador interativo, múltiplas fontes de dados</div>
+      <div class="ov-bar" style="background:var(--red)"></div>
+    </div>
+  </div>
+
+  <!-- mapa de telas por módulo -->
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:24px;">
+    <div style="font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:20px;">// ordem de desenvolvimento recomendada</div>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <span style="font-family:var(--mono);font-size:10px;color:var(--muted);width:24px;">N1</span>
+        <span class="diff d1">simples</span>
+        <span style="font-size:12px;color:var(--label);">T01 Login · T02 Unid. Medida · T03 Tipo Produto · T04 Tipo Equip · T05 Turno · T06 Tipo Defeito · T07 Motivo Parada · T08 Calendário · <strong style="color:#c4b5fd">T09 Família de Liga · T10 Compat. Famílias</strong></span>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <span style="font-family:var(--mono);font-size:10px;color:var(--muted);width:24px;">N2</span>
+        <span class="diff d2">intermediário</span>
+        <span style="font-size:12px;color:var(--label);">T11 Insumos · <strong style="color:#c4b5fd">T12 Produto</strong> (liga + lote + regras) · T13 Equipamento · T14 Operador · T15 BOM · T16 Roteiro · T17 Ordem de Venda · <strong style="color:#c4b5fd">T18 Regras do Produto</strong></span>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <span style="font-family:var(--mono);font-size:10px;color:var(--muted);width:24px;">N3</span>
+        <span class="diff d3">avançado</span>
+        <span style="font-size:12px;color:var(--label);">T16 Ordem de Produção · T17 Explosão OV→OP · T18 Apontamento · T19 Registro de Parada · T20 Estoque</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <span style="font-family:var(--mono);font-size:10px;color:var(--muted);width:24px;">N4</span>
+        <span class="diff d4">complexo</span>
+        <span style="font-size:12px;color:var(--label);">T21 Sequenciador de Produção · T22 Dashboard OEE &amp; Indicadores</span>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="note">
+    <span class="note-icon">ℹ</span>
+    <span>Cada tela lista: <strong>propósito</strong>, <strong>tabelas envolvidas</strong>, <strong>campos principais</strong>, <strong>ações disponíveis</strong>, <strong>regras de negócio aplicadas</strong> e um <strong>esboço de layout</strong> (wireframe textual). A ordem de desenvolvimento respeita as dependências — não é possível cadastrar Produto sem Unidade de Medida, por exemplo.</span>
+  </div>
+</section>
+
+<!-- ════════════════════════ NÍVEL 1 — SIMPLES ═══════════════════════ -->
+<section id="n1">
+
+<!-- ══════════════════════ NÍVEL 1 — SIMPLES ═════════════════════════ -->
+<section id="n1">
+  <div class="sh">
+    <div class="sh-icon ic-g">①</div>
+    <h2>Nível 1 — Telas Simples</h2>
+    <span class="sh-count">10 telas · CRUD direto · T01–T10</span>
+  </div>
+
+  <div class="screen-list">
+
+    <!-- T01 LOGIN -->
+    <div class="sc">
+      <div class="sc-head">
+        <span class="sc-num">T01</span>
+        <span class="sc-name">Login / Identificação do Usuário</span>
+        <span class="diff d1">simples</span>
+        <span class="sc-tag">usuario</span>
+      </div>
+      <div class="sc-body">
+        <div class="sc-block">
+          <h4>Descrição</h4>
+          <p>Tela de entrada do sistema. O usuário informa seu login de rede (domínio\usuário ou e-mail corporativo). O sistema verifica se existe registro ativo em <code>usuario</code>. Não armazena senha — delega autenticação ao Active Directory / domínio corporativo.</p>
+          <p>Após login, o perfil (ADMIN, SUPERVISOR, OPERADOR, VISUALIZADOR) determina quais menus e ações são visíveis em toda a aplicação.</p>
+          <h4 style="margin-top:14px">Regras</h4>
+          <div class="pill-list">
+            <span class="pill rule">Login deve existir em usuario com ativo=TRUE</span>
+            <span class="pill rule">Registra ultimo_acesso ao entrar</span>
+            <span class="pill rule">Perfil carregado na sessão global</span>
+          </div>
+        </div>
+        <div class="sc-block">
+          <h4>Esboço</h4>
+          <div class="wf"><span class="wf-g">┌─────────────────────────────┐
+│  🏭  MES Light · Siderurgia │
+│  ─────────────────────────  │</span>
+<span class="wf-h">│  Login de rede              │</span>
+<span class="wf-b">│  [ domínio\usuário _______ ]│</span>
+<span class="wf-a">│  [ Entrar                 ] │</span>
+<span class="wf-g">│  v2.0 · POC Siderúrgico     │
+└─────────────────────────────┘</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T02 UNIDADE DE MEDIDA -->
+    <div class="sc">
+      <div class="sc-head">
+        <span class="sc-num">T02</span>
+        <span class="sc-name">Cadastro de Unidade de Medida</span>
+        <span class="diff d1">simples</span>
+        <span class="sc-tag">unidade_medida</span>
+      </div>
+      <div class="sc-body">
+        <div class="sc-block">
+          <h4>Descrição</h4>
+          <p>Tabela base. No contexto siderúrgico, <strong>KG é a unidade principal</strong> de toda produção. Deve ser o primeiro cadastro realizado. CRUD com lista e formulário modal.</p>
+          <h4 style="margin-top:14px">Campos</h4>
+          <div class="pill-list">
+            <span class="pill field">sigla (ex: KG, TON, UN)</span>
+            <span class="pill field">descricao</span>
+            <span class="pill field">ativo</span>
+          </div>
+          <h4 style="margin-top:14px">Regras</h4>
+          <div class="pill-list">
+            <span class="pill rule">Sigla única</span>
+            <span class="pill rule">Não exclui se vinculada a produto ou insumo</span>
+          </div>
+        </div>
+        <div class="sc-block">
+          <h4>Esboço</h4>
+          <div class="wf"><span class="wf-h">Unidades de Medida         [+ Nova]</span>
+<span class="wf-g">────────────────────────────────────
+Sigla  Descrição      Status</span>
+<span class="wf-b">KG     Quilograma     ● Ativo  [✎]
+TON    Tonelada       ● Ativo  [✎]
+UN     Unidade        ● Ativo  [✎]</span>
+<span class="wf-h">─── Formulário (modal) ──────────────</span>
+<span class="wf-g">Sigla:      [___]
+Descrição:  [________________]</span>
+<span class="wf-a">            [Cancelar] [Salvar]</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T03 TIPO PRODUTO -->
+    <div class="sc">
+      <div class="sc-head">
+        <span class="sc-num">T03</span>
+        <span class="sc-name">Cadastro de Tipo de Produto</span>
+        <span class="diff d1">simples</span>
+        <span class="sc-tag">tipo_produto</span>
+      </div>
+      <div class="sc-body">
+        <div class="sc-block">
+          <h4>Descrição</h4>
+          <p>Classificação dos produtos siderúrgicos. Ex: Aço Bruto, Semiacabado, Laminado a Quente, Laminado a Frio, Trefilado, Forjado. Permite filtrar e agrupar nos relatórios.</p>
+          <h4 style="margin-top:14px">Campos</h4>
+          <div class="pill-list">
+            <span class="pill field">codigo · descricao · ativo</span>
+          </div>
+        </div>
+        <div class="sc-block">
+          <h4>Esboço</h4>
+          <div class="wf"><span class="wf-h">Tipos de Produto           [+ Novo]</span>
+<span class="wf-b">ABO    Aço Bruto (lingote)    ● [✎]
+LAQ    Laminado a Quente      ● [✎]
+LAF    Laminado a Frio        ● [✎]
+TRE    Trefilado              ● [✎]</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T04 TIPO EQUIPAMENTO -->
+    <div class="sc">
+      <div class="sc-head">
+        <span class="sc-num">T04</span>
+        <span class="sc-name">Cadastro de Tipo de Equipamento</span>
+        <span class="diff d1">simples</span>
+        <span class="sc-tag">tipo_equipamento</span>
+      </div>
+      <div class="sc-body">
+        <div class="sc-block">
+          <h4>Descrição</h4>
+          <p>Categorias de recursos produtivos siderúrgicos. Ex: Forno Elétrico a Arco, Forno Panela, Lingoteira Contínua, Laminador, Trefila, Forno de Tratamento Térmico. Usado nas operações do roteiro para indicar qual tipo de recurso aquela etapa requer.</p>
+          <h4 style="margin-top:14px">Campos</h4>
+          <div class="pill-list">
+            <span class="pill field">codigo · descricao · ativo</span>
+          </div>
+        </div>
+        <div class="sc-block">
+          <h4>Esboço</h4>
+          <div class="wf"><span class="wf-h">Tipos de Equipamento       [+ Novo]</span>
+<span class="wf-b">FEA    Forno Elétrico a Arco   ● [✎]
+FPA    Forno Panela             ● [✎]
+LIC    Lingotamento Contínuo   ● [✎]
+LAM    Laminador                ● [✎]
+TTR    Trat. Térmico            ● [✎]</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T05 TURNO -->
+    <div class="sc">
+      <div class="sc-head">
+        <span class="sc-num">T05</span>
+        <span class="sc-name">Cadastro de Turnos</span>
+        <span class="diff d1">simples</span>
+        <span class="sc-tag">turno</span>
+      </div>
+      <div class="sc-body">
+        <div class="sc-block">
+          <h4>Descrição</h4>
+          <p>Define os turnos de trabalho. Em siderurgia é comum operação contínua 24h em três turnos de 8h. Atenção ao turno noturno que cruza meia-noite — <code>hora_inicio > hora_fim</code> indica virada de dia.</p>
+          <h4 style="margin-top:14px">Campos</h4>
+          <div class="pill-list">
+            <span class="pill field">codigo · descricao · hora_inicio · hora_fim · horas_disponiveis · ativo</span>
+          </div>
+          <h4 style="margin-top:14px">Regras</h4>
+          <div class="pill-list">
+            <span class="pill rule">Turnos não podem sobrepor horários</span>
+            <span class="pill rule">horas_disponiveis ≤ duração real do turno</span>
+          </div>
+        </div>
+        <div class="sc-block">
+          <h4>Esboço</h4>
+          <div class="wf"><span class="wf-h">Turnos                     [+ Novo]</span>
+<span class="wf-g">Código  Início   Fim    H.Disp</span>
+<span class="wf-b">MANHA   06:00   14:00   7,5h  [✎]
+TARDE   14:00   22:00   7,5h  [✎]
+NOITE   22:00   06:00   7,0h  [✎]</span>
+<span class="wf-g">─── Formulário ──────────────────
+Horas disp: [7,5]  ← produtivas</span>
+<span class="wf-a">            [Cancelar] [Salvar]</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T06 TIPO DEFEITO -->
+    <div class="sc">
+      <div class="sc-head">
+        <span class="sc-num">T06</span>
+        <span class="sc-name">Tipos de Defeito / Refugo</span>
+        <span class="diff d1">simples</span>
+        <span class="sc-tag">tipo_defeito</span>
+      </div>
+      <div class="sc-body">
+        <div class="sc-block">
+          <h4>Descrição</h4>
+          <p>Classifica não-conformidades da produção siderúrgica. Ex: Segregação, Trinca superficial, Inclusão, Dimensional fora, Composição química fora. Obrigatório no apontamento quando há refugo.</p>
+          <h4 style="margin-top:14px">Campos</h4>
+          <div class="pill-list">
+            <span class="pill field">codigo · descricao · classificacao · ativo</span>
+          </div>
+        </div>
+        <div class="sc-block">
+          <h4>Esboço</h4>
+          <div class="wf"><span class="wf-h">Tipos de Defeito           [+ Novo]</span>
+<span class="wf-b">SEG   Segregação central    REFUGO     ●
+TRI   Trinca superficial    REFUGO     ●
+INC   Inclusão não-metál.   REFUGO     ●
+QUI   Composição química    RETRABALHO ●
+DIM   Dimensional fora      RETRABALHO ●</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T07 MOTIVO PARADA -->
+    <div class="sc">
+      <div class="sc-head">
+        <span class="sc-num">T07</span>
+        <span class="sc-name">Motivos de Parada</span>
+        <span class="diff d1">simples</span>
+        <span class="sc-tag">motivo_parada</span>
+      </div>
+      <div class="sc-body">
+        <div class="sc-block">
+          <h4>Descrição</h4>
+          <p>Motivos de interrupção da produção. No contexto siderúrgico, paradas de forno são especialmente críticas pois impactam a temperatura da corrida. A categoria OEE define o impacto no cálculo.</p>
+          <h4 style="margin-top:14px">Campos</h4>
+          <div class="pill-list">
+            <span class="pill field">codigo · descricao · categoria_oee · impacta_oee · ativo</span>
+          </div>
+        </div>
+        <div class="sc-block">
+          <h4>Esboço</h4>
+          <div class="wf"><span class="wf-b">MP01  Falha elétrica forno   DISPONIB.  ✗
+MP02  Troca de eletrodo      DISPONIB.  ✗
+MP03  Falta de sucata        DISPONIB.  ✗
+MP04  Tap-to-tap alto        DESEMPENHO ✗
+MP05  Manutenção preventiva  PLANEJADA  ✓
+MP06  Revestimento refrat.   PLANEJADA  ✓</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T08 CALENDARIO -->
+    <div class="sc">
+      <div class="sc-head">
+        <span class="sc-num">T08</span>
+        <span class="sc-name">Calendário de Produção</span>
+        <span class="diff d1">simples</span>
+        <span class="sc-tag">calendario_producao</span>
+      </div>
+      <div class="sc-body">
+        <div class="sc-block">
+          <h4>Descrição</h4>
+          <p>Registra eventos que afetam disponibilidade de equipamentos: feriados, revestimentos refratários, manutenções de forno programadas. O sequenciador bloqueia OPs de equipamentos em manutenção no calendário.</p>
+          <p>Eventos podem afetar toda a planta (id_equipamento NULL) ou um equipamento específico (ex: reforma do FEA-01).</p>
+          <h4 style="margin-top:14px">Campos</h4>
+          <div class="pill-list">
+            <span class="pill field">data · tipo · descricao · equipamento (opc.) · hora_inicio · hora_fim</span>
+          </div>
+        </div>
+        <div class="sc-block">
+          <h4>Esboço</h4>
+          <div class="wf"><span class="wf-h">Calendário                 [+ Evento]</span>
+<span class="wf-g">Mês: [Jan 2026 ◀ ▶]
+─────────────────────────────────────
+Data        Tipo        Descrição</span>
+<span class="wf-b">01/01/2026  🔴 Feriado    Ano Novo (planta)
+15/01/2026  🔧 Manut.    Revest. FEA-01 (48h)
+20/01/2026  🔧 Manut.    Troca elét. FEA-02
+31/01/2026  ⏸  Parada    Inventário geral</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T09 FAMILIA LIGA (NOVA) -->
+    <div class="sc">
+      <div class="sc-head">
+        <span class="sc-num">T09</span>
+        <span class="sc-name">Família de Liga — NOVA</span>
+        <span class="diff d1">simples</span>
+        <span class="sc-tag">familia_liga · familia_liga_compatibilidade</span>
+      </div>
+      <div class="sc-body">
+        <div class="sc-block">
+          <h4>Descrição</h4>
+          <p>Classifica as ligas por família metalúrgica. Define o custo de setup ao trocar de família (tempo de limpeza e preparação do forno) e se OVs da família podem ser agrupadas em campaign.</p>
+          <p>Esta é uma tela com <strong>duas sub-seções</strong>: o cadastro da família e a <strong>matriz de compatibilidade</strong> — que define o custo de transição entre cada par de famílias.</p>
+          <h4 style="margin-top:14px">Campos — família</h4>
+          <div class="pill-list">
+            <span class="pill field">codigo · descricao</span>
+            <span class="pill field">setup_troca_min (setup padrão ao sair desta família)</span>
+            <span class="pill field">permite_campaign</span>
+            <span class="pill field">ordem_sequencia_pref</span>
+          </div>
+          <h4 style="margin-top:14px">Regras</h4>
+          <div class="pill-list">
+            <span class="pill rule">Código único</span>
+            <span class="pill rule">Não exclui se vinculada a produto</span>
+          </div>
+        </div>
+        <div class="sc-block">
+          <h4>Esboço</h4>
+          <div class="wf"><span class="wf-h">Famílias de Liga           [+ Nova]</span>
+<span class="wf-g">─────────────────────────────────────────
+Código  Descrição        Setup(min)  Camp.</span>
+<span class="wf-b">ACO_C   Aço Carbono       30min      ● Sim [✎]
+ACO_I   Aço Inoxidável   240min      ● Sim [✎]
+ACO_F   Aço Ferramenta   180min      ○ Não [✎]
+ACO_A   Aço Alta Liga    300min      ○ Não [✎]</span>
+<span class="wf-h">──── Matriz de Compatibilidade ─────────────</span>
+<span class="wf-g">       → ACO_C  ACO_I  ACO_F  ACO_A</span>
+<span class="wf-b">ACO_C  │    0    240    180    300
+ACO_I  │  240      0    300    360
+ACO_F  │  180    300      0    120
+ACO_A  │  300    360    120      0</span>
+<span class="wf-g">(valores em minutos · ✗ = transição proibida)</span>
+<span class="wf-a">     [Editar célula]  [Marcar proibida]</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T10 COMPAT FAMILIAS (NOVA) -->
+    <div class="sc">
+      <div class="sc-head">
+        <span class="sc-num">T10</span>
+        <span class="sc-name">Compatibilidade entre Famílias — NOVA</span>
+        <span class="diff d1">simples</span>
+        <span class="sc-tag">familia_liga_compatibilidade</span>
+      </div>
+      <div class="sc-body">
+        <div class="sc-block">
+          <h4>Descrição</h4>
+          <p>Tela dedicada à edição da matriz de compatibilidade de famílias de liga. Pode ser acessada como sub-tela de T09 ou como tela independente para o gestor metalúrgico.</p>
+          <p>A matriz é quadrada (N famílias × N famílias). A diagonal principal é sempre 0 (mesma família). Cada célula fora da diagonal pode ter um custo em minutos ou ser marcada como proibida.</p>
+          <p>Uma transição marcada como <strong>proibida</strong> aparece em vermelho no sequenciador e bloqueia qualquer sequência que coloque as duas famílias adjacentes.</p>
+          <h4 style="margin-top:14px">Ações</h4>
+          <div class="pill-list">
+            <span class="pill action">Editar custo de transição</span>
+            <span class="pill action">Marcar transição como proibida</span>
+            <span class="pill action">Copiar linha (simetria)</span>
+          </div>
+          <h4 style="margin-top:14px">Regra de negócio</h4>
+          <div class="pill-list">
+            <span class="pill rule">Matriz não precisa ser simétrica (A→B pode custar diferente de B→A)</span>
+            <span class="pill rule">Diagonal sempre 0, não editável</span>
+          </div>
+        </div>
+        <div class="sc-block">
+          <h4>Esboço</h4>
+          <div class="wf"><span class="wf-h">Compatibilidade entre Famílias</span>
+<span class="wf-g">Clique em uma célula para editar
+──────────────────────────────────────────
+ De \ Para  │ ACO_C  ACO_I  ACO_F  ACO_A</span>
+<span class="wf-b">ACO_C       │   —     240    180    300
+ACO_I       │  240     —     300    360
+ACO_F       │  180    300     —     120</span>
+<span class="wf-r">ACO_A       │  300     ✗     120     — </span>
+<span class="wf-g">──────────────────────────────────────────</span>
+<span class="wf-r">  ✗ = transição proibida (ACO_A → ACO_I)</span>
+<span class="wf-h">─── Editar célula ─────────────────────────</span>
+<span class="wf-g">De:   [Aço Alta Liga ▾]
+Para: [Aço Inoxidável ▾]
+Custo setup: [____] min
+             [● Proibida]</span>
+<span class="wf-a">             [Cancelar] [Salvar]</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /screen-list N1 -->
+</section>
+
+<!-- ═══════════════════════ NÍVEL 2 — INTERMEDIÁRIO ══════════════════ -->
+<section id="n2">
+  <div class="sh">
+    <div class="sh-icon ic-c">②</div>
+    <h2>Nível 2 — Telas Intermediárias</h2>
+    <span class="sh-count">8 telas · T11–T18 · relacionamentos · lookups · validações cruzadas</span>
+  </div>
+
+  <div class="screen-list">
+
+    <!-- T11 INSUMOS -->
+    <div class="sc">
+      <div class="sc-head">
+        <span class="sc-num">T11</span>
+        <span class="sc-name">Cadastro de Insumos / Matéria-Prima</span>
+        <span class="diff d2">intermediário</span>
+        <span class="sc-tag">insumo · unidade_medida</span>
+      </div>
+      <div class="sc-body">
+        <div class="sc-block">
+          <h4>Descrição</h4>
+          <p>Cadastro de insumos da produção siderúrgica: sucata, ferro-gusa, ferro-ligas, escorificantes, refratários, eletrodos. Lookup para Unidade de Medida e classificação por tipo.</p>
+          <h4 style="margin-top:14px">Campos</h4>
+          <div class="pill-list">
+            <span class="pill field">codigo · descricao</span>
+            <span class="pill field">tipo (SUCATA|FERRO_GUSA|FERRO_LIGA|ESCORIFICANTE|OUTROS)</span>
+            <span class="pill field">unidade_medida (lookup) · estoque_minimo · ativo</span>
+          </div>
+        </div>
+        <div class="sc-block">
+          <h4>Esboço</h4>
+          <div class="wf"><span class="wf-h">Insumos                    [+ Novo]</span>
+<span class="wf-g">Busca: [___]  Tipo: [Todos ▾]
+─────────────────────────────────────────
+Código   Descrição          Tipo    UN</span>
+<span class="wf-b">SCU-001  Sucata pesada       SUCATA  KG [✎]
+FLG-001  FeSi 75%            FE_LIG  KG [✎]
+FLG-002  FeMn 78%            FE_LIG  KG [✎]
+ESC-001  Cal viva CaO        ESCOR.  KG [✎]</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T12 PRODUTO (reescrito para siderurgia) -->
+    <div class="sc">
+      <div class="sc-head">
+        <span class="sc-num">T12</span>
+        <span class="sc-name">Cadastro de Produto — Liga de Aço</span>
+        <span class="diff d2">intermediário</span>
+        <span class="sc-tag">produto · tipo_produto · familia_liga · unidade_medida · produto_regra</span>
+      </div>
+      <div class="sc-body">
+        <div class="sc-block">
+          <h4>Descrição</h4>
+          <p>Cadastro da liga de aço. Esta é a tela mais rica do domínio Produto — além dos dados gerais, contém a <strong>seção de Política de Lote</strong> e os <strong>atalhos para Roteiro, BOM e Regras</strong>.</p>
+          <p>A política de lote define a janela metalurgicamente válida de corrida para esta liga. O sistema valida as constraints (<code>min ≤ padrão ≤ máx</code>) em tempo real enquanto o usuário preenche.</p>
+          <p>A lista deve exibir indicadores de status: se tem roteiro vigente, BOM vigente, e se a política de lote está configurada — pois sem os três o produto não pode ter OPs.</p>
+          <h4 style="margin-top:14px">Campos gerais</h4>
+          <div class="pill-list">
+            <span class="pill field">codigo (ex: SAE1020, AISI304)</span>
+            <span class="pill field">descricao · descricao_curta</span>
+            <span class="pill field">tipo_produto (lookup)</span>
+            <span class="pill field">familia_liga (lookup) ← novo</span>
+            <span class="pill field">unidade_medida (KG para siderurgia)</span>
+            <span class="pill field">lead_time_dias</span>
+          </div>
+          <h4 style="margin-top:14px">Seção: Política de Lote ← novo</h4>
+          <div class="pill-list">
+            <span class="pill field">lote_minimo_kg</span>
+            <span class="pill field">lote_maximo_kg</span>
+            <span class="pill field">lote_padrao_kg</span>
+            <span class="pill field">lote_multiplo_kg (0 = sem restrição)</span>
+            <span class="pill field">politica_residuo (NOVA_OP | ABSORVER | REJEITAR)</span>
+            <span class="pill field">permite_campaign</span>
+          </div>
+          <h4 style="margin-top:14px">Ações</h4>
+          <div class="pill-list">
+            <span class="pill action">Salvar · Editar</span>
+            <span class="pill nav">→ Roteiro</span>
+            <span class="pill nav">→ BOM</span>
+            <span class="pill nav">→ Regras do Produto</span>
+          </div>
+        </div>
+        <div class="sc-block">
+          <h4>Esboço</h4>
+          <div class="wf"><span class="wf-h">Produtos / Ligas           [+ Nova]</span>
+<span class="wf-g">Busca: [______]  Família: [Todos ▾]
+─────────────────────────────────────────────────
+Código    Descrição    Família   Rot  BOM  Lote</span>
+<span class="wf-b">SAE1020   Aço carbono  ACO_C     ✓    ✓    ✓  [✎]
+AISI304   Inox 304     ACO_I     ✓    ✗    ✓  [✎]
+SAE4140   Liga CrMo    ACO_F     ✗    ✓    ✓  [✎]</span>
+<span class="wf-r">  ⚠ AISI304 sem BOM · SAE4140 sem roteiro vigente</span>
+<span class="wf-g">─────────────────────────────────────────────────
+─── Formulário ──────────────────────────────────
+Código:        [SAE1020]
+Descrição:     [Aço Carbono SAE 1020         ]
+Família:       [Aço Carbono ▾]
+Tipo:          [Semiacabado ▾]
+Unid. Medida:  [KG ▾]
+────── Política de Lote ──────────────────────</span>
+<span class="wf-b">Lote mínimo:   [10.000] kg
+Lote máximo:   [70.000] kg
+Lote padrão:   [65.000] kg  ← validado: mín ≤ pad ≤ máx</span>
+<span class="wf-g">Lote múltiplo: [5.000]  kg  (0 = sem restrição)
+Resíduo:       [NOVA_OP ▾]
+Campaign:      [● Permitir agrupamento de OVs]</span>
+<span class="wf-a">               [Cancelar] [Salvar]
+               [→ Roteiro] [→ BOM] [→ Regras]</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T13 EQUIPAMENTO -->
+    <div class="sc">
+      <div class="sc-head">
+        <span class="sc-num">T13</span>
+        <span class="sc-name">Cadastro de Equipamentos</span>
+        <span class="diff d2">intermediário</span>
+        <span class="sc-tag">equipamento · tipo_equipamento · equip_atributo</span>
+      </div>
+      <div class="sc-body">
+        <div class="sc-block">
+          <h4>Descrição</h4>
+          <p>Cadastro de máquinas e recursos. Atributos dinâmicos são especialmente importantes em siderurgia: capacidade do forno (ton), tensão nominal (kV), potência dos eletrodos (MW), capacidade da panela (ton), velocidade de lingotamento (m/min).</p>
+          <h4 style="margin-top:14px">Campos principais</h4>
+          <div class="pill-list">
+            <span class="pill field">codigo · descricao · tipo_equipamento</span>
+            <span class="pill field">numero_serie · fabricante · modelo · ano</span>
+            <span class="pill field">ativo · observacoes</span>
+          </div>
+          <h4 style="margin-top:14px">Atributos dinâmicos (exemplos)</h4>
+          <div class="pill-list">
+            <span class="pill field">Capacidade (ton)</span>
+            <span class="pill field">Potência (MW)</span>
+            <span class="pill field">Tensão (kV)</span>
+            <span class="pill field">Temp. máx. (°C)</span>
+          </div>
+        </div>
+        <div class="sc-block">
+          <h4>Esboço</h4>
+          <div class="wf"><span class="wf-h">Equipamentos               [+ Novo]</span>
+<span class="wf-b">FEA-01   Forno Elétrico a Arco   ● [✎]
+FEA-02   Forno Elétrico a Arco   ● [✎]
+FPA-01   Forno Panela             ● [✎]
+LIC-01   Lingotamento Contínuo   ● [✎]</span>
+<span class="wf-g">─── Detalhe FEA-01 ───────────────────────</span>
+<span class="wf-g">Tipo: [Forno Elétrico a Arco ▾]
+Fabricante: [Danieli]  Ano: [2018]
+────── Atributos ─────────────────────────</span>
+<span class="wf-b">Capacidade nominal (ton)  │ 80
+Potência transformador(MW)│ 42
+Tensão (kV)               │ 33
+Temp. máx. corrida (°C)   │ 1700</span>
+<span class="wf-a">                  [+ Atributo] [Salvar]</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T14 OPERADOR -->
+    <div class="sc">
+      <div class="sc-head">
+        <span class="sc-num">T14</span>
+        <span class="sc-name">Cadastro de Operadores</span>
+        <span class="diff d2">intermediário</span>
+        <span class="sc-tag">operador · turno</span>
+      </div>
+      <div class="sc-body">
+        <div class="sc-block">
+          <h4>Descrição</h4>
+          <p>Colaboradores do chão de fábrica. Cada operador tem turno padrão e função (ex: Operador de Forno, Vazador, Laminadorista). A tela de detalhe mostra produtividade nos últimos 30 dias.</p>
+          <h4 style="margin-top:14px">Campos</h4>
+          <div class="pill-list">
+            <span class="pill field">matricula · nome · turno_padrao · funcao · ativo</span>
+          </div>
+        </div>
+        <div class="sc-block">
+          <h4>Esboço</h4>
+          <div class="wf"><span class="wf-h">Operadores                 [+ Novo]</span>
+<span class="wf-b">001234  Carlos Lima     Op. Forno  Manhã ● [✎]
+001235  Maria Santos    Vazadora   Tarde ● [✎]
+001236  João Costa      Laminador. Noite ○ [✎]</span>
+<span class="wf-g">─── Formulário ──────────────────
+Matrícula: [______]
+Nome:      [________________________]
+Função:    [Operador de Forno ▾]
+Turno:     [Manhã ▾]</span>
+<span class="wf-a">           [Cancelar] [Salvar]</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T15 BOM -->
+    <div class="sc">
+      <div class="sc-head">
+        <span class="sc-num">T15</span>
+        <span class="sc-name">Lista de Materiais — BOM</span>
+        <span class="diff d2">intermediário</span>
+        <span class="sc-tag">lista_materiais · lista_materiais_item · insumo</span>
+      </div>
+      <div class="sc-body">
+        <div class="sc-block">
+          <h4>Descrição</h4>
+          <p>BOM de carga metálica da corrida. Define quais insumos (sucata, ferro-gusa, ferro-ligas, escorificantes) compõem uma corrida e em quais quantidades por kg de produto acabado.</p>
+          <p>Versões históricas ficam somente leitura. Apenas a versão vigente é usada na explosão.</p>
+          <h4 style="margin-top:14px">Campos da grade</h4>
+          <div class="pill-list">
+            <span class="pill field">insumo (lookup) · quantidade · % perda · vínculo operação</span>
+          </div>
+          <h4 style="margin-top:14px">Ações</h4>
+          <div class="pill-list">
+            <span class="pill action">Nova versão · Marcar vigente · Duplicar</span>
+          </div>
+        </div>
+        <div class="sc-block">
+          <h4>Esboço</h4>
+          <div class="wf"><span class="wf-h">BOM — SAE1020 Aço Carbono</span>
+<span class="wf-g">Versão: [v3 ▾]  ● VIGENTE   Qtde base: 1.000 kg
+────────────────────────────────────────────
+Insumo          Qtde(kg)  %Perda  Operação</span>
+<span class="wf-b">SCU-001 Sucata   0,780kg   2,0%   Op.10 FEA [✕]
+FGU-001 Fg.gusa  0,200kg   1,5%   Op.10 FEA [✕]
+FLG-001 FeSi     0,004kg   0,5%   Op.20 FPA [✕]
+FLG-002 FeMn     0,008kg   0,5%   Op.20 FPA [✕]
+ESC-001 Cal viva 0,030kg   0,0%   Op.10 FEA [✕]</span>
+<span class="wf-a">                          [+ Item] [Salvar]</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T16 ROTEIRO -->
+    <div class="sc">
+      <div class="sc-head">
+        <span class="sc-num">T16</span>
+        <span class="sc-name">Roteiro de Produção</span>
+        <span class="diff d2">intermediário</span>
+        <span class="sc-tag">roteiro_producao · operacao_roteiro · parametro_qualidade</span>
+      </div>
+      <div class="sc-body">
+        <div class="sc-block">
+          <h4>Descrição</h4>
+          <p>Etapas do processo siderúrgico. Ex: Fusão no FEA → Refino na Panela → Lingotamento → Laminação. Cada operação define o tipo de equipamento necessário, tempo de setup e ciclo.</p>
+          <p>Parâmetros de qualidade por operação são críticos: temperatura de vazamento, análise química, pressão de lingotamento.</p>
+          <h4 style="margin-top:14px">Campos da operação</h4>
+          <div class="pill-list">
+            <span class="pill field">sequencia · descricao · tipo_equipamento</span>
+            <span class="pill field">tempo_setup_min · tempo_ciclo_min · instrucoes</span>
+          </div>
+          <h4 style="margin-top:14px">Ações</h4>
+          <div class="pill-list">
+            <span class="pill action">Adicionar op. · Reordenar · Marcar vigente · + Parâmetro</span>
+          </div>
+        </div>
+        <div class="sc-block">
+          <h4>Esboço</h4>
+          <div class="wf"><span class="wf-h">Roteiro — SAE1020          [+ Versão]</span>
+<span class="wf-g">Versão: [v2 ▾]  ● VIGENTE
+──────────────────────────────────────────────
+Seq  Descrição        Tipo Equip   Setup  Ciclo</span>
+<span class="wf-b">▸ 10  Fusão + Escória  FEA         20min  60min [✎]
+▾ 20  Refino panela    FPA         10min  40min [✎]</span>
+<span class="wf-g">      └── 📋 Parâmetros de qualidade:</span>
+<span class="wf-b">          Temp. vazamento (°C)  1580–1620  ✱ Obrig.
+          %C análise química     0.18–0.23  ✱ Obrig.
+          %Mn análise química    0.30–0.60  ✱ Obrig.</span>
+<span class="wf-a">          [+ Parâmetro]</span>
+<span class="wf-b">▸ 30  Lingotamento     LIC          5min  30min [✎]
+▸ 40  Laminação        LAM         15min  90min [✎]</span>
+<span class="wf-a">                          [+ Operação] [Salvar]</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T17 ORDEM DE VENDA -->
+    <div class="sc">
+      <div class="sc-head">
+        <span class="sc-num">T17</span>
+        <span class="sc-name">Ordem de Venda</span>
+        <span class="diff d2">intermediário</span>
+        <span class="sc-tag">ordem_venda · produto</span>
+      </div>
+      <div class="sc-body">
+        <div class="sc-block">
+          <h4>Descrição</h4>
+          <p>Pedido comercial em kg de uma liga específica. A quantidade é sempre em kg. A lista mostra indicadores de urgência (dias para entrega) e um alerta visual quando a OV pode ser agrupada em campaign com outras OVs pendentes da mesma liga.</p>
+          <h4 style="margin-top:14px">Campos</h4>
+          <div class="pill-list">
+            <span class="pill field">numero · cliente_nome · cliente_cnpj</span>
+            <span class="pill field">produto (lookup) · quantidade_kg</span>
+            <span class="pill field">data_emissao · data_entrega · observacoes</span>
+          </div>
+          <h4 style="margin-top:14px">Ações</h4>
+          <div class="pill-list">
+            <span class="pill action">Nova OV · Editar</span>
+            <span class="pill action">Explodir em OP (simples)</span>
+            <span class="pill action">Explodir em campaign</span>
+            <span class="pill nav">→ Ver OPs vinculadas</span>
+          </div>
+        </div>
+        <div class="sc-block">
+          <h4>Esboço</h4>
+          <div class="wf"><span class="wf-h">Ordens de Venda            [+ Nova OV]</span>
+<span class="wf-g">────────────────────────────────────────────────────
+Nº OV    Cliente      Liga    Qtde(kg)  Entrega  Status</span>
+<span class="wf-b">OV-0042  Siderex SA   SAE1020  25.000   15/01   ABERTA
+OV-0043  AçosBR Ltda  SAE1020  30.000   18/01   ABERTA
+OV-0044  MetalFox     SAE1020  20.000   20/01   ABERTA</span>
+<span class="wf-h">  ⚡ 3 OVs SAE1020 = 75.000 kg — Campaign disponível!</span>
+<span class="wf-g">────────────────────────────────────────────────────
+─── Formulário ──────────────────────────────────────</span>
+<span class="wf-g">Nº OV:      [OV-____]  (auto)
+Cliente:    [________________________]
+Liga:       [🔍 SAE1020 - Aço Carbono]
+Qtde (kg):  [25.000,000]
+Entrega:    [15/01/2026]</span>
+<span class="wf-a">Explodir:   [⚡ Simples]  [⚡⚡ Campaign (3 OVs)]</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T18 REGRAS DO PRODUTO (NOVA) -->
+    <div class="sc">
+      <div class="sc-head">
+        <span class="sc-num">T18</span>
+        <span class="sc-name">Regras do Produto — NOVA</span>
+        <span class="diff d2">intermediário</span>
+        <span class="sc-tag">produto_regra · produto</span>
+      </div>
+      <div class="sc-body">
+        <div class="sc-block">
+          <h4>Descrição</h4>
+          <p>Grade de regras parametrizáveis por produto. Acessada como sub-tela de T12 (Produto) via botão "→ Regras". Permite ao gestor metalúrgico definir restrições adicionais que o sistema valida na explosão e/ou no apontamento.</p>
+          <p>Cada linha é uma regra com tipo, parâmetro, faixa válida (min/máx/nominal), unidade e ação em caso de violação (alertar ou bloquear).</p>
+          <p>Exemplos de uso: temperatura mínima de forno antes de vazar, faixa de %C aceitável para esta liga, velocidade máxima de lingotamento.</p>
+          <h4 style="margin-top:14px">Campos da grade</h4>
+          <div class="pill-list">
+            <span class="pill field">tipo_regra · parametro · valor_min · valor_max · valor_nominal · unidade</span>
+            <span class="pill field">aplicar_em (EXPLOSAO | APONTAMENTO | AMBOS)</span>
+            <span class="pill field">acao_violacao (ALERTAR | BLOQUEAR) · mensagem · ativo</span>
+          </div>
+          <h4 style="margin-top:14px">Ações</h4>
+          <div class="pill-list">
+            <span class="pill action">+ Adicionar regra · Editar · Ativar/Desativar</span>
+          </div>
+        </div>
+        <div class="sc-block">
+          <h4>Esboço</h4>
+          <div class="wf"><span class="wf-h">Regras — SAE1020 Aço Carbono   [+ Regra]</span>
+<span class="wf-g">Parâmetro             Min     Máx   Un  Aplica   Ação</span>
+<span class="wf-b">Temp. forno (vaz.)  1.580   1.620  °C  APON.    BLOQ.
+%C análise chem.     0,18    0,23   %   APON.    BLOQ.
+%Mn análise chem.    0,30    0,60   %   APON.    ALERT
+%S (máximo)           —      0,05   %   APON.    BLOQ.
+Lote resíduo min.    10,0     —     kg  EXPLOS.  ALERT</span>
+<span class="wf-g">────────────────────────────────────────────────────
+─── Adicionar regra ─────────────────────────────────</span>
+<span class="wf-g">Tipo:      [COMPOSICAO_CHECK ▾]
+Parâmetro: [%P fósforo máximo     ]
+Min: [—]   Máx: [0,040]  Nominal: [—]  Un: [%]
+Aplicar:   [APONTAMENTO ▾]
+Ação:      [BLOQUEAR ▾]
+Mensagem:  [%P acima do limite para SAE1020]</span>
+<span class="wf-a">           [Cancelar] [Salvar]</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /screen-list N2 -->
+</section>
+
+<section id="n3">
+  <div class="sh">
+    <div class="sh-icon ic-a">③</div>
+    <h2>Nível 3 — Telas Avançadas</h2>
+    <span class="sh-count">5 telas · T19–T23 · corrida em kg · campaign · sequenc. por família</span>
+  </div>
+
+  <div class="screen-list">
+
+    <!-- T16 ORDEM DE PRODUÇÃO -->
+    <div class="sc">
+      <div class="sc-head">
+        <span class="sc-num">T19</span>
+        <span class="sc-name">Ordens de Produção — Lista e Detalhe</span>
+        <span class="diff d3">avançado</span>
+        <span class="sc-tag">ordem_producao · op_operacao · apontamento</span>
+      </div>
+      <div class="sc-body">
+        <div class="sc-block">
+          <h4>Descrição</h4>
+          <p>Tela central de gestão das OPs. A lista aplica os critérios de sequenciamento (FIFO, data, prioridade) e permite filtro por status e equipamento. O detalhe da OP exibe o andamento operação por operação com barras de progresso e totais de apontamento.</p>
+          <p>As ações de <strong>Liberar</strong>, <strong>Encerrar</strong> e <strong>Cancelar</strong> são contextuais ao status — exibidas ou ocultadas dinamicamente. A mudança de status exige confirmação com resumo do impacto.</p>
+          <h4 style="margin-top:14px">Ações por status</h4>
+          <div class="pill-list">
+            <span class="pill action">PLANEJADA → Liberar OP</span>
+            <span class="pill action">PLANEJADA/LIBERADA → Cancelar</span>
+            <span class="pill action">EM_PRODUCAO → Encerrar OP</span>
+            <span class="pill action">Alterar prioridade (drag ou campo)</span>
+            <span class="pill nav">→ Ir para Apontamento</span>
+            <span class="pill nav">→ Registrar Parada</span>
+          </div>
+          <h4 style="margin-top:14px">Validações no frontend</h4>
+          <div class="pill-list">
+            <span class="pill rule">Liberar: bloqueia se sem roteiro vigente</span>
+            <span class="pill rule">Encerrar: alerta se qtde &lt; planejada</span>
+            <span class="pill rule">Cancelar: proibido em EM_PRODUCAO</span>
+          </div>
+        </div>
+        <div class="sc-block">
+          <h4>Esboço de layout — detalhe da OP</h4>
+          <div class="wf"><span class="wf-h">OP-20260115-0042          [Liberar OP]</span>
+<span class="wf-g">Produto: Tampa plástica (PROD-001)
+OV: OV-0042 │ Cliente: Empresa ABC
+Qtde: 500 UN │ Entrega: 15/01/2026
+Status: PLANEJADA  │  Prioridade: [5 ▾]
+────────────────────────────────────────</span>
+<span class="wf-b">Progresso geral: ████░░░░░░  0 / 500 UN</span>
+<span class="wf-g">────── Operações ────────────────────────</span>
+<span class="wf-b">Seq  Descrição      Equip.     Status</span>
+<span class="wf-g"> 10  Preparação     TORN-01    ○ Pendente
+ 20  Injeção        INJET-01   ○ Pendente
+ 30  Montagem       —          ○ Pendente
+ 40  Embalagem      EMBAL-01   ○ Pendente
+────────────────────────────────────────</span>
+<span class="wf-h">Apontamentos: (nenhum ainda)</span>
+<span class="wf-g">────────────────────────────────────────</span>
+<span class="wf-a">[✎ Editar]  [⚡ Liberar OP]  [✕ Cancelar]</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T17 EXPLOSAO -->
+    <div class="sc">
+      <div class="sc-head">
+        <span class="sc-num">T20</span>
+        <span class="sc-name">Explosão OV → OP — Siderurgia (Campaign + Lotes)</span>
+        <span class="diff d3">avançado</span>
+        <span class="sc-tag">ordem_venda · ordem_producao · produto · roteiro · familia_liga</span>
+      </div>
+      <div class="sc-body">
+        <div class="sc-block">
+          <h4>Descrição</h4>
+          <p>Fluxo guiado em 4 etapas para converter OVs em OPs siderúrgicas. Diferente de uma explosão genérica, aqui o algoritmo fragmenta a quantidade em corridas válidas (política de lote) e pode agrupar múltiplas OVs da mesma liga em campaigns.</p>
+          <p><strong>Etapa 1 — Modo:</strong> usuário escolhe Simples (só esta OV) ou Campaign (agrega todas as OVs abertas da mesma liga).</p>
+          <p><strong>Etapa 2 — Revisar:</strong> sistema calcula os lotes resultantes e exibe o plano de OPs: quantas corridas, cada uma com quantos kg. Mostra validações: roteiro OK, lotes dentro da janela, regras de produto.</p>
+          <p><strong>Etapa 3 — Confirmar:</strong> resumo das OPs que serão geradas e das OVs que serão atendidas por cada OP de campaign.</p>
+          <p><strong>Etapa 4 — Resultado:</strong> lista das OPs criadas com links e alertas pendentes.</p>
+          <h4 style="margin-top:14px">Validações exibidas</h4>
+          <div class="pill-list">
+            <span class="pill rule">✓ Roteiro vigente encontrado</span>
+            <span class="pill rule">✓ Lotes calculados dentro da janela (mín/máx)</span>
+            <span class="pill rule">⚠ Resíduo abaixo do mínimo — será absorvido</span>
+            <span class="pill rule">✗ Sem equipamento ativo para tipo X (bloqueia)</span>
+            <span class="pill rule">✗ Regra BLOQUEAR violada (mensagem da produto_regra)</span>
+          </div>
+        </div>
+        <div class="sc-block">
+          <h4>Esboço — Etapa 2 de 4 (plano de lotes)</h4>
+          <div class="wf"><span class="wf-h">Explodir em OP — SAE1020</span>
+<span class="wf-g">○ Etapa 1  ● Etapa 2: Plano  ○ Etapa 3  ○ Etapa 4
+────────────────────────────────────────────────────</span>
+<span class="wf-h">Campaign: OV-0042 (25t) + OV-0043 (30t) + OV-0044 (20t)</span>
+<span class="wf-b">Total campaign: 75.000 kg
+Política de lote: mín=10t · máx=70t · padrão=65t · múlt=5t</span>
+<span class="wf-g">──── Plano de corridas ──────────────────────────────</span>
+<span class="wf-a">✓  Corrida 1:  65.000 kg  ← lote padrão
+✓  Corrida 2:  10.000 kg  ← resíduo (= mínimo, OK)</span>
+<span class="wf-g">──── Checklist ──────────────────────────────────────</span>
+<span class="wf-a">✓  Roteiro v2 vigente (SAE1020)
+✓  BOM v3 vigente
+✓  FEA disponível: FEA-01, FEA-02
+✓  Regra %C: validada na Etapa 2 (OK)</span>
+<span class="wf-g">──── Atendimento das OVs ────────────────────────────</span>
+<span class="wf-b">Corrida 1 (65t):  OV-0042 (25t) + OV-0043 (30t) + parcial OV-0044 (10t)
+Corrida 2 (10t):  OV-0044 restante (10t)</span>
+<span class="wf-a">          [← Voltar]  [Confirmar e Gerar OPs →]</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T18 APONTAMENTO -->
+    <div class="sc">
+      <div class="sc-head">
+        <span class="sc-num">T21</span>
+        <span class="sc-name">Tela de Apontamento de Produção</span>
+        <span class="diff d3">avançado</span>
+        <span class="sc-tag">apontamento · op_operacao · parametro_qualidade · estoque_producao</span>
+      </div>
+      <div class="sc-body">
+        <div class="sc-block">
+          <h4>Descrição</h4>
+          <p>Tela de uso do operador no chão de fábrica — deve ser simples de operar, com campos grandes, validações imediatas e feedback claro. O operador seleciona a operação da OP em que está trabalhando e registra o que produziu.</p>
+          <p>Exibe em destaque o <strong>objetivo do turno</strong> (quantidade esperada baseada no tempo de ciclo × horas disponíveis) versus o realizado. Os parâmetros de qualidade aparecem como campos obrigatórios quando configurados na operação.</p>
+          <p>No modo <strong>automático</strong> (ao finalizar operação), o botão "Finalizar" preenche as timestamps e exige apenas quantidade e qualidade.</p>
+          <h4 style="margin-top:14px">Campos dinâmicos</h4>
+          <div class="pill-list">
+            <span class="pill field">operacao (seleção da lista da OP)</span>
+            <span class="pill field">equipamento (pre-preenchido, editável)</span>
+            <span class="pill field">qtde_produzida</span>
+            <span class="pill field">qtde_refugo + tipo_defeito (se &gt; 0)</span>
+            <span class="pill field">qtde_retrabalho</span>
+            <span class="pill field">parametros_qualidade (dinâmico por operação)</span>
+            <span class="pill field">observacoes</span>
+          </div>
+          <h4 style="margin-top:14px">Regras no frontend</h4>
+          <div class="pill-list">
+            <span class="pill rule">Refugo &gt; 0 exige tipo de defeito</span>
+            <span class="pill rule">Parâmetros obrigatórios bloqueiam salvar</span>
+            <span class="pill rule">Alerta se soma ultrapassa qtde da OP</span>
+            <span class="pill rule">Turno detectado automaticamente pelo horário</span>
+          </div>
+        </div>
+        <div class="sc-block">
+          <h4>Esboço de layout</h4>
+          <div class="wf"><span class="wf-h">Apontamento de Produção</span>
+<span class="wf-g">Operador: Carlos Lima │ Turno: Manhã │ 09:42
+OP: OP-20260115-0042 │ Tampa plástica
+────────────────────────────────────────────</span>
+<span class="wf-b">Operação: [20 – Injeção ▾]
+Equip.:   [INJET-01 ▾]</span>
+<span class="wf-g">────── Meta do turno ────────────────────────</span>
+<span class="wf-b">Esperado: 375 UN  │  Já produzido: 210 UN
+Saldo aberto:     290 UN</span>
+<span class="wf-g">────── Registrar produção ───────────────────</span>
+<span class="wf-b">Qtde produzida:  [_]  UN
+Qtde refugo:     [_]  UN</span>
+<span class="wf-g">Tipo de defeito: [— selecione —  ▾]   (obrig. se &gt;0)</span>
+<span class="wf-b">Qtde retrabalho: [_]  UN</span>
+<span class="wf-h">──── Parâmetros de qualidade (obrigatórios) ─</span>
+<span class="wf-b">Temp. injeção (°C):  []  ← 180–220
+Pressão (bar):       []  ← 60–90
+Peso da peça (g):    []  ← 43–47</span>
+<span class="wf-g">Observações: [_]</span>
+<span class="wf-a">[Registrar Apontamento]  [Finalizar Operação]</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T19 PARADA -->
+    <div class="sc">
+      <div class="sc-head">
+        <span class="sc-num">T22</span>
+        <span class="sc-name">Registro de Parada de Produção</span>
+        <span class="diff d3">avançado</span>
+        <span class="sc-tag">parada_producao · motivo_parada · op_operacao</span>
+      </div>
+      <div class="sc-body">
+        <div class="sc-block">
+          <h4>Descrição</h4>
+          <p>Permite ao operador registrar o início e o fim de uma parada durante a execução de uma operação. Pode ser acessada pelo botão "Registrar Parada" diretamente da tela de apontamento ou da tela de detalhe da OP.</p>
+          <p>Quando há uma parada aberta, a interface exibe um <strong>timer em tempo real</strong> mostrando a duração da parada em andamento e o botão de "Retomar Produção" em destaque.</p>
+          <p>A lista de paradas do dia é exibida abaixo com duração calculada e categoria OEE de cada uma.</p>
+          <h4 style="margin-top:14px">Campos</h4>
+          <div class="pill-list">
+            <span class="pill field">motivo_parada (lookup)</span>
+            <span class="pill field">equipamento (pré-preenchido)</span>
+            <span class="pill field">observacoes</span>
+          </div>
+          <h4 style="margin-top:14px">Regras</h4>
+          <div class="pill-list">
+            <span class="pill rule">Uma parada por vez por equipamento</span>
+            <span class="pill rule">Hora início registrada automaticamente</span>
+            <span class="pill rule">Duração calculada ao fechar</span>
+          </div>
+        </div>
+        <div class="sc-block">
+          <h4>Esboço — parada em andamento</h4>
+          <div class="wf"><span class="wf-h">⏸ PARADA EM ANDAMENTO — INJET-01</span>
+<span class="wf-r">  Duração: 00:23:15  ← contador ao vivo</span>
+<span class="wf-g">  Motivo: MP01 — Quebra de máquina
+  Operação: 20 – Injeção  │  OP-0042
+  Início: 09:18</span>
+<span class="wf-a">  [ ▶ Retomar Produção ]</span>
+<span class="wf-g">────────────────────────────────────────────
+── Registrar nova parada ────────────────────
+Motivo:      [🔍 selecionar motivo... ▾]
+Observações: [_]</span>
+<span class="wf-a">             [⏸ Iniciar Parada]</span>
+<span class="wf-g">────── Paradas hoje (INJET-01) ──────────────</span>
+<span class="wf-b">09:18–09:41   MP01 Quebra máquina   23min  DISP.
+07:45–07:55   MP05 Refeição         10min  PLAN.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T20 ESTOQUE -->
+    <div class="sc">
+      <div class="sc-head">
+        <span class="sc-num">T23</span>
+        <span class="sc-name">Estoque de Produção</span>
+        <span class="diff d3">avançado</span>
+        <span class="sc-tag">estoque_producao · produto · ordem_producao</span>
+      </div>
+      <div class="sc-body">
+        <div class="sc-block">
+          <h4>Descrição</h4>
+          <p>Exibe o saldo atual de cada produto (calculado em tempo real via query de movimentos) e o extrato completo de movimentações. Permite registrar saídas (expedição vinculada a OV) e ajustes manuais de inventário.</p>
+          <p>O ajuste manual requer justificativa e só é permitido para SUPERVISOR e ADMIN. Toda movimentação é rastreável — quem, quando, qual OP gerou, qual OV consumiu.</p>
+          <h4 style="margin-top:14px">Abas da tela</h4>
+          <div class="pill-list">
+            <span class="pill nav">Saldo atual (por produto)</span>
+            <span class="pill nav">Extrato de movimentos</span>
+            <span class="pill nav">Registrar saída</span>
+            <span class="pill nav">Ajuste de inventário</span>
+          </div>
+          <h4 style="margin-top:14px">Regras</h4>
+          <div class="pill-list">
+            <span class="pill rule">Saldo calculado: SUM(±movimentos)</span>
+            <span class="pill rule">Saída requer referencia_ov</span>
+            <span class="pill rule">Ajuste: observacoes obrigatório</span>
+            <span class="pill rule">Saldo não pode ficar negativo (alerta)</span>
+          </div>
+        </div>
+        <div class="sc-block">
+          <h4>Esboço — aba saldo atual</h4>
+          <div class="wf"><span class="wf-h">Estoque de Produção</span>
+<span class="wf-g">[Saldo Atual] [Extrato] [Saída] [Ajuste]
+────────────────────────────────────────────
+Produto              Saldo Atual   UN</span>
+<span class="wf-b">PROD-001 Tampa plást.    1.240      UN  [Extrato]
+PROD-002 Corpo infer.      380      KG  [Extrato]
+PROD-003 Kit montado       120      UN  [Extrato]</span>
+<span class="wf-g">────────────────────────────────────────────
+── Extrato PROD-001 ─────────────────────────
+Data       Tipo     Qtde    OP/OV        Saldo</span>
+<span class="wf-a">15/01 09h  ENTRADA  +500    OP-0041      1.740</span>
+<span class="wf-r">14/01 16h  SAIDA    -500    OV-0039      1.240</span>
+<span class="wf-a">13/01 14h  ENTRADA  +300    OP-0038        —</span>
+<span class="wf-g">────────────────────────────────────────────</span>
+<span class="wf-h">   Registrar Saída:
+Produto: [PROD-001 ▾]  Qtde: [_]
+Ref. OV: [OV-_]</span>
+<span class="wf-a">                    [Registrar Saída]</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /screen-list N3 -->
+</section>
+
+<!-- ════════════════════════ NÍVEL 4 — COMPLEXO ══════════════════════ -->
+<section id="n4">
+  <div class="sh">
+    <div class="sh-icon ic-r">④</div>
+    <h2>Nível 4 — Telas Complexas</h2>
+    <span class="sh-count">2 telas · T24–T25 · visualizações interativas</span>
+  </div>
+
+  <div class="screen-list">
+
+    <!-- T21 SEQUENCIADOR -->
+    <div class="sc">
+      <div class="sc-head">
+        <span class="sc-num">T24</span>
+        <span class="sc-name">Sequenciador de Produção — Siderurgia</span>
+        <span class="diff d4">complexo</span>
+        <span class="sc-tag">ordem_producao · equipamento · familia_liga · familia_liga_compatibilidade · calendario</span>
+      </div>
+      <div class="sc-body">
+        <div class="sc-block">
+          <h4>Descrição</h4>
+          <p>Visão de planejamento do chão de fábrica siderúrgico. As OPs são agrupadas por equipamento (FEA-01, FEA-02...) e o supervisor pode:</p>
+          <p>— Escolher critério de sequenciamento: FIFO, data de entrega, prioridade, ou <strong>por família de liga</strong> (minimiza custo de setup de troca).</p>
+          <p>— Visualizar o <strong>custo de cada transição de família</strong> entre corridas adjacentes: exibe os minutos de setup que serão necessários entre duas OPs de ligas diferentes.</p>
+          <p>— Ver transições <strong>proibidas</strong> sinalizadas em vermelho — o sistema não permite que essas OPs fiquem adjacentes.</p>
+          <p>— Arrastar OPs para reordenar manualmente, com recálculo instantâneo do custo total de setup da fila.</p>
+          <p>— Ver OPs bloqueadas por manutenção/feriado no calendário.</p>
+          <h4 style="margin-top:14px">Desafios técnicos</h4>
+          <div class="pill-list">
+            <span class="pill rule">Cálculo de custo de sequência via familia_liga_compatibilidade</span>
+            <span class="pill rule">Drag-and-drop com recálculo de setup total</span>
+            <span class="pill rule">Detecção e bloqueio visual de transições proibidas</span>
+            <span class="pill rule">Heurística nearest-neighbor para sugestão automática</span>
+            <span class="pill rule">Atualização em tempo real (polling/websocket)</span>
+          </div>
+        </div>
+        <div class="sc-block">
+          <h4>Esboço — kanban por equipamento com custo de família</h4>
+          <div class="wf"><span class="wf-h">Sequenciador    Critério: [Família de Liga ▾]</span>
+<span class="wf-g">Setup total estimado: 270 min  [Otimizar ⚡]
+────────────────────────────────────────────────
+  FEA-01 (● em produção)    FEA-02 (● livre)</span>
+<span class="wf-b">  ┌──────────────────┐      ┌──────────────────┐</span>
+<span class="wf-a">  │▶ OP-0042 (curr.) │      │  OP-0045         │</span>
+<span class="wf-b">  │ SAE1020 · 65t    │      │ SAE1020 · 65t    │
+  │ ACO_CARBONO      │      │ ACO_CARBONO      │
+  └──────────────────┘      └──────────────────┘</span>
+<span class="wf-g">        ↓ setup: 0min (mesma família)</span>
+<span class="wf-b">  ┌──────────────────┐      ┌──────────────────┐
+  │  OP-0046         │      │  OP-0047         │
+  │ SAE1020 · 10t    │      │ SAE1020 · 30t    │
+  └──────────────────┘      └──────────────────┘</span>
+<span class="wf-g">        ↓ setup: 240min (ACO_C → ACO_I)</span>
+<span class="wf-b">  ┌──────────────────┐      ┌──────────────────┐</span>
+<span class="wf-r">  │ ⚠ OP-0048        │</span><span class="wf-b">      │  OP-0049         │</span>
+<span class="wf-r">  │ AISI304 · 50t    │</span><span class="wf-b">      │ SAE4140 · 40t    │</span>
+<span class="wf-r">  │ ACO_INOX         │</span><span class="wf-b">      │ ACO_FERRAMENTA   │</span>
+<span class="wf-b">  └──────────────────┘      └──────────────────┘</span>
+<span class="wf-r">        ↓ ✗ PROIBIDO (ACO_I → ACO_F)</span>
+<span class="wf-g">  [↕ arrastar p/ reordenar · custo recalcula]</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T22 DASHBOARD OEE -->
+    <div class="sc">
+      <div class="sc-head">
+        <span class="sc-num">T25</span>
+        <span class="sc-name">Dashboard OEE e Indicadores</span>
+        <span class="diff d4">complexo</span>
+        <span class="sc-tag">apontamento · parada_producao · estoque_producao · todas as tabelas</span>
+      </div>
+      <div class="sc-body">
+        <div class="sc-block">
+          <h4>Descrição</h4>
+          <p>Tela de monitoramento gerencial. Consolida dados de apontamentos, paradas e estoque em indicadores visuais. Permite filtrar por período, equipamento, turno e operador.</p>
+          <p>Os indicadores são calculados em tempo de consulta — não há tabela de indicadores. Isso exige queries otimizadas com índices adequados nas tabelas de apontamento e parada.</p>
+          <p>Deve exibir: OEE geral e por equipamento, produção do dia vs. meta, top 5 motivos de parada (Pareto), taxa de refugo por produto, e evolução histórica em gráfico de linha.</p>
+          <h4 style="margin-top:14px">Painéis</h4>
+          <div class="pill-list">
+            <span class="pill nav">OEE do dia (D × P × Q)</span>
+            <span class="pill nav">Produção por turno</span>
+            <span class="pill nav">Top paradas (Pareto)</span>
+            <span class="pill nav">Taxa de refugo por produto</span>
+            <span class="pill nav">Eficiência por operador</span>
+            <span class="pill nav">Lead time real vs planejado</span>
+            <span class="pill nav">Saldo de estoque atual</span>
+          </div>
+          <h4 style="margin-top:14px">Desafios técnicos</h4>
+          <div class="pill-list">
+            <span class="pill rule">Queries agregadas com múltiplos JOINs</span>
+            <span class="pill rule">Cálculo OEE: D × P × Q com tratamento de divisão por zero</span>
+            <span class="pill rule">Gráficos interativos (biblioteca de charts)</span>
+            <span class="pill rule">Filtros dinâmicos que recalculam tudo</span>
+            <span class="pill rule">Atualização periódica automática (auto-refresh)</span>
+          </div>
+        </div>
+        <div class="sc-block">
+          <h4>Esboço de layout</h4>
+          <div class="wf"><span class="wf-h">Dashboard OEE        Período: [Hoje ▾]  [↻]</span>
+<span class="wf-g">Equip: [Todos ▾]  Turno: [Todos ▾]  [Aplicar]
+────────────────────────────────────────────────</span>
+<span class="wf-h">┌─────────┐ ┌─────────┐ ┌─────────┐ ┌────────┐</span>
+<span class="wf-b">│  OEE    │ │Disponibi│ │Desempen.│ │Qualid. │
+│  78,4%  │ │  92,1%  │ │  88,3%  │ │  96,5% │</span>
+<span class="wf-h">└─────────┘ └─────────┘ └─────────┘ └────────┘</span>
+<span class="wf-g">────────────────────────────────────────────────</span>
+<span class="wf-h">Produção do dia:</span>
+<span class="wf-b">INJET-01  ████████░░  820/1000 UN  82,0%
+INJET-02  ██████░░░░  420/700  UN  60,0%
+TORN-01   █████████░  190/200  UN  95,0%</span>
+<span class="wf-g">────────────────────────────────────────────────</span>
+<span class="wf-h">Top paradas (min):</span>
+<span class="wf-b">Quebra máq.   ████████  95min  47%
+Setup n.pl.   ████      48min  24%
+Falta mat.    ███       32min  16%
+Micro-parada  ██        22min  11%</span>
+<span class="wf-g">────────────────────────────────────────────────</span>
+<span class="wf-h">Taxa de refugo:  2,3%  │  Lead time:  -0,5 dias</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /screen-list N4 -->
+
+  <div class="note warn" style="margin-top:24px">
+    <span class="note-icon">⚠</span>
+    <span>As telas T24 e T25 representam aproximadamente <strong>40% do esforço total de frontend</strong>. Recomenda-se implementar T01–T23 primeiro, garantindo que os dados sejam gerados corretamente antes de construir as telas de visualização e o sequenciador.</span>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <span>MES Light · Estrutura de Telas v2.0 · 25 telas · 4 níveis de dificuldade</span>
+  <span>Ordem de desenvolvimento: N1 → N2 → N3 → N4</span>
+</footer>
+
+<script>
+  const sections = document.querySelectorAll('section[id]');
+  const links = document.querySelectorAll('nav a');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(l => l.classList.remove('active'));
+        const m = document.querySelector(`nav a[href="#${e.target.id}"]`);
+        if (m) m.classList.add('active');
+      }
+    });
+  }, { threshold: 0.15 });
+  sections.forEach(s => obs.observe(s));
+</script>
+
+</body>
+</html>

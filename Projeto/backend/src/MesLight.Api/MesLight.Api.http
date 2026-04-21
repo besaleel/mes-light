@@ -1,0 +1,6 @@
+@MesLight.Api_HostAddress = http://localhost:5296
+
+GET {{MesLight.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

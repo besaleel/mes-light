@@ -1,0 +1,2188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MES Light — Especificação Técnica</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg:      #0f1117;
+    --surface: #181c26;
+    --surface2:#1e2433;
+    --border:  #2a3047;
+    --accent:  #3b82f6;
+    --accent2: #06b6d4;
+    --warn:    #f59e0b;
+    --success: #10b981;
+    --danger:  #ef4444;
+    --text:    #e2e8f0;
+    --muted:   #64748b;
+    --label:   #94a3b8;
+    --mono:    'IBM Plex Mono', monospace;
+    --sans:    'IBM Plex Sans', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: var(--sans); font-size: 14px;
+    line-height: 1.6; padding: 0 0 80px;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 40px 60px 32px; position: relative; overflow: hidden;
+  }
+  header::before {
+    content: ''; position: absolute; top: -60px; right: -60px;
+    width: 320px; height: 320px;
+    background: radial-gradient(circle, rgba(59,130,246,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .tag {
+    display: inline-block; font-family: var(--mono); font-size: 10px;
+    font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--accent); background: rgba(59,130,246,.1);
+    border: 1px solid rgba(59,130,246,.25); border-radius: 3px;
+    padding: 3px 8px; margin-bottom: 16px;
+  }
+  h1 {
+    font-size: 28px; font-weight: 600; letter-spacing: -.02em;
+    line-height: 1.2; margin-bottom: 8px;
+  }
+  header p { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .meta-row { display: flex; gap: 24px; margin-top: 24px; flex-wrap: wrap; }
+  .meta-item {
+    display: flex; align-items: center; gap: 6px;
+    font-family: var(--mono); font-size: 11px; color: var(--label);
+  }
+  .meta-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--success); }
+  .meta-dot.warn { background: var(--warn); }
+  .meta-dot.info { background: var(--accent2); }
+
+  /* ── NAV ── */
+  nav {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 0 60px; display: flex; gap: 0; overflow-x: auto;
+  }
+  nav a {
+    display: block; padding: 14px 18px; font-family: var(--mono);
+    font-size: 11px; font-weight: 500; letter-spacing: .06em;
+    text-decoration: none; color: var(--muted);
+    border-bottom: 2px solid transparent; white-space: nowrap;
+    transition: color .15s, border-color .15s;
+  }
+  nav a:hover { color: var(--text); border-bottom-color: var(--border); }
+  nav a.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* ── MAIN ── */
+  main { padding: 48px 60px 0; max-width: 1100px; }
+  section { margin-bottom: 64px; }
+
+  .section-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 24px; padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; flex-shrink: 0;
+  }
+  .icon-teal   { background: rgba(6,182,212,.12); border: 1px solid rgba(6,182,212,.2); }
+  .icon-blue   { background: rgba(59,130,246,.12); border: 1px solid rgba(59,130,246,.2); }
+  .icon-amber  { background: rgba(245,158,11,.12); border: 1px solid rgba(245,158,11,.2); }
+  .icon-green  { background: rgba(16,185,129,.12); border: 1px solid rgba(16,185,129,.2); }
+  .icon-purple { background: rgba(139,92,246,.12); border: 1px solid rgba(139,92,246,.2); }
+  h2 { font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
+  .section-header .cnt { margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+
+  /* ── DIAGRAM ── */
+  .diagram-wrap {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 32px; margin-bottom: 40px; overflow-x: auto;
+  }
+  .diagram-title {
+    font-family: var(--mono); font-size: 11px; font-weight: 600;
+    letter-spacing: .1em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 24px;
+  }
+  .diagram-svg { display: block; width: 100%; min-width: 760px; }
+  .legend { display: flex; gap: 20px; margin-top: 20px; flex-wrap: wrap; }
+  .legend-item {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 11px; color: var(--label); font-family: var(--mono);
+  }
+  .legend-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+
+  /* ── TABLE CARDS ── */
+  .tables-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 800px) { .tables-grid { grid-template-columns: 1fr; } }
+  .table-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; overflow: hidden;
+  }
+  .table-card-header {
+    padding: 14px 18px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .table-name { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--accent2); }
+  .table-desc { font-size: 11px; color: var(--muted); margin-left: auto; }
+  .table-card pre {
+    font-family: var(--mono); font-size: 11.5px; line-height: 1.65;
+    padding: 16px 18px; overflow-x: auto; color: var(--label);
+    background: transparent; white-space: pre;
+  }
+
+  /* SQL colours */
+  .kw  { color: #7dd3fc; }
+  .typ { color: #86efac; }
+  .cm  { color: #475569; font-style: italic; }
+  .con { color: #fde68a; }
+  .str { color: #fca5a5; }
+  .fn  { color: #c4b5fd; }
+
+  /* ── RELATIONSHIP LIST ── */
+  .rel-list {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 20px 24px; margin-top: 20px;
+  }
+  .rel-list h3 {
+    font-family: var(--mono); font-size: 11px; font-weight: 600;
+    letter-spacing: .1em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 12px;
+  }
+  .rel-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 12px;
+  }
+  .rel-item:last-child { border-bottom: none; }
+  .rel-from { font-family: var(--mono); color: var(--accent2); white-space: nowrap; }
+  .rel-arrow { color: var(--muted); flex-shrink: 0; margin-top: 1px; }
+  .rel-to   { font-family: var(--mono); color: #a78bfa; }
+  .rel-note { color: var(--muted); font-size: 11px; margin-left: auto; padding-left: 12px; }
+
+  /* ── NOTE BOX ── */
+  .note-box {
+    background: rgba(245,158,11,.06); border: 1px solid rgba(245,158,11,.2);
+    border-radius: 8px; padding: 14px 18px; font-size: 12px; color: #fbbf24;
+    margin-top: 16px; display: flex; gap: 10px; align-items: flex-start;
+  }
+  .note-box.info {
+    background: rgba(59,130,246,.06); border-color: rgba(59,130,246,.2); color: #93c5fd;
+  }
+  .note-box.warn { background: rgba(245,158,11,.06); border-color: rgba(245,158,11,.2); color: #fbbf24; }
+  .note-icon { font-size: 13px; flex-shrink: 0; margin-top: 1px; }
+
+  /* ── RULE GROUPS ── */
+  .rn-section { margin-bottom: 56px; }
+  .rn-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 20px; padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .rn-badge {
+    font-family: var(--mono); font-size: 10px; font-weight: 600;
+    letter-spacing: .1em; padding: 3px 9px; border-radius: 3px;
+    background: rgba(59,130,246,.12); color: #7dd3fc;
+    border: 1px solid rgba(59,130,246,.25); white-space: nowrap;
+  }
+  .rn-badge.warn    { background: rgba(245,158,11,.12); color: #fcd34d; border-color: rgba(245,158,11,.25); }
+  .rn-badge.success { background: rgba(16,185,129,.12); color: #6ee7b7; border-color: rgba(16,185,129,.25); }
+  .rn-badge.danger  { background: rgba(239,68,68,.12);  color: #fca5a5; border-color: rgba(239,68,68,.25); }
+  .rn-title { font-size: 15px; font-weight: 600; color: var(--text); }
+  .rn-sub   { font-size: 12px; color: var(--muted); margin-left: auto; font-family: var(--mono); }
+
+  /* STATE MACHINE */
+  .state-flow {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 4px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 20px 24px; margin-bottom: 16px;
+  }
+  .state-box {
+    padding: 7px 14px; border-radius: 6px; font-family: var(--mono);
+    font-size: 11px; font-weight: 600; letter-spacing: .05em;
+    border: 1px solid; white-space: nowrap;
+  }
+  .state-arrow { color: var(--muted); padding: 0 6px; font-size: 16px; }
+  .s-plan  { background: rgba(100,116,139,.12); color: #94a3b8; border-color: rgba(100,116,139,.3); }
+  .s-lib   { background: rgba(59,130,246,.12);  color: #7dd3fc; border-color: rgba(59,130,246,.3); }
+  .s-exec  { background: rgba(245,158,11,.12);  color: #fcd34d; border-color: rgba(245,158,11,.3); }
+  .s-done  { background: rgba(16,185,129,.12);  color: #6ee7b7; border-color: rgba(16,185,129,.3); }
+  .s-cancel{ background: rgba(239,68,68,.12);   color: #fca5a5; border-color: rgba(239,68,68,.3); }
+
+  /* RULE GRID */
+  .rule-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .rule-grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+  @media (max-width: 720px)  { .rule-grid   { grid-template-columns: 1fr; } }
+  @media (max-width: 860px)  { .rule-grid-3 { grid-template-columns: 1fr 1fr; } }
+  .rule-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 9px; overflow: hidden;
+  }
+  .rule-card-head {
+    padding: 10px 14px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .rule-card-title { font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--accent2); }
+  .rule-card-body { padding: 14px; }
+  .rule-card-body p { font-size: 12px; color: var(--label); line-height: 1.6; margin-bottom: 8px; }
+  .rule-card-body p:last-child { margin-bottom: 0; }
+
+  /* PSEUDO-CODE */
+  .pseudo {
+    font-family: var(--mono); font-size: 11.5px; line-height: 1.7;
+    padding: 14px 16px; background: var(--bg); border-radius: 6px;
+    border: 1px solid var(--border); color: var(--label);
+    overflow-x: auto; white-space: pre;
+  }
+  .pk { color: #7dd3fc; }
+  .pp { color: #c4b5fd; }
+  .pc { color: #475569; font-style: italic; }
+  .pe { color: #fca5a5; }
+  .ps { color: #6ee7b7; }
+  .pv { color: #fde68a; }
+
+  /* TRANSITION TABLE */
+  .trans-table { width: 100%; border-collapse: collapse; font-size: 12px; font-family: var(--mono); }
+  .trans-table th {
+    text-align: left; padding: 8px 12px; font-size: 10px; font-weight: 600;
+    letter-spacing: .08em; color: var(--muted); border-bottom: 1px solid var(--border);
+    text-transform: uppercase;
+  }
+  .trans-table td { padding: 8px 12px; border-bottom: 1px solid rgba(42,48,71,.5); color: var(--label); }
+  .trans-table tr:last-child td { border-bottom: none; }
+  .trans-table tr:hover td { background: rgba(255,255,255,.02); }
+  .t-from  { color: #94a3b8; }
+  .t-to    { color: #7dd3fc; }
+  .t-cond  { color: #fde68a; }
+  .t-block { color: #fca5a5; }
+
+  /* INDICATOR CARDS */
+  .ind-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  @media (max-width: 720px) { .ind-grid { grid-template-columns: 1fr; } }
+  .ind-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 9px; padding: 16px;
+  }
+  .ind-name    { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--accent2); margin-bottom: 6px; }
+  .ind-formula {
+    font-family: var(--mono); font-size: 11px; color: #c4b5fd;
+    background: var(--bg); border-radius: 5px; padding: 8px 10px;
+    border: 1px solid var(--border); margin-bottom: 8px; overflow-x: auto; white-space: nowrap;
+  }
+  .ind-desc { font-size: 11px; color: var(--muted); line-height: 1.5; }
+
+  /* DIVIDER */
+  .rn-divider {
+    font-family: var(--mono); font-size: 10px; font-weight: 600;
+    letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+    margin: 48px 0 32px; display: flex; align-items: center; gap: 16px;
+  }
+  .rn-divider::before, .rn-divider::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+
+  /* FOOTER */
+  footer {
+    margin-top: 80px; padding: 32px 60px;
+    border-top: 1px solid var(--border);
+    font-family: var(--mono); font-size: 11px; color: var(--muted);
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="tag">Especificação Técnica · v2.0</div>
+  <h1>MES Light — Especificação Técnica</h1>
+  <p>Manufacturing Execution System · Cadastros, modelo de dados e regras de negócio</p>
+  <div class="meta-row">
+    <div class="meta-item"><span class="meta-dot"></span> 18 tabelas definidas</div>
+    <div class="meta-item"><span class="meta-dot warn"></span> 5 domínios funcionais</div>
+    <div class="meta-item"><span class="meta-dot info"></span> 7 grupos de regras de negócio</div>
+    <div class="meta-item"><span class="meta-dot info"></span> Autenticação via login de rede</div>
+  </div>
+</header>
+
+<nav>
+  <a href="#diagrama" class="active">Diagrama</a>
+  <a href="#produto">Produto</a>
+  <a href="#familia">Família de Liga</a>
+  <a href="#estrutura">Estrutura</a>
+  <a href="#recursos">Recursos</a>
+  <a href="#execucao">Execução</a>
+  <a href="#qualidade">Qualidade</a>
+  <a href="#config">Config. Geral</a>
+  <a href="#rn-explosao">RN: Explosão</a>
+  <a href="#rn-sequencia">RN: Sequência</a>
+  <a href="#rn-ciclo">RN: Ciclo OP</a>
+  <a href="#rn-apontamento">RN: Apontamento</a>
+  <a href="#rn-parada">RN: Parada</a>
+  <a href="#rn-estoque">RN: Estoque</a>
+  <a href="#rn-indicadores">RN: Indicadores</a>
+</nav>
+
+<main>
+
+<!-- ═══════════════════════════════════════════
+     DIAGRAMA
+═══════════════════════════════════════════ -->
+<section id="diagrama">
+  <div class="section-header">
+    <div class="section-icon icon-blue">⬡</div>
+    <h2>Visão Geral do Modelo</h2>
+    <span class="cnt">18 tabelas · 5 domínios</span>
+  </div>
+
+  <div class="diagram-wrap">
+    <div class="diagram-title">// mapa de entidades por domínio funcional</div>
+    <svg class="diagram-svg" viewBox="0 0 960 640" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="#334155" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+
+      <!-- DOMÍNIO: PRODUTO -->
+      <rect x="20" y="20" width="195" height="245" rx="10" fill="rgba(6,182,212,0.04)" stroke="rgba(6,182,212,0.25)" stroke-width="1"/>
+      <text x="117" y="43" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="600" fill="#06b6d4" letter-spacing="0.08em">PRODUTO</text>
+      <!-- boxes -->
+      <rect x="36" y="54" width="163" height="38" rx="6" fill="#1e2433" stroke="#2a3047" stroke-width="0.5"/>
+      <text x="117" y="69" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="600" fill="#e2e8f0">tipo_produto</text>
+      <text x="117" y="82" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#64748b">classificação</text>
+
+      <rect x="36" y="102" width="163" height="38" rx="6" fill="#1e2433" stroke="#2a3047" stroke-width="0.5"/>
+      <text x="117" y="117" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="600" fill="#e2e8f0">produto</text>
+      <text x="117" y="130" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#64748b">cadastro mestre</text>
+
+      <rect x="36" y="150" width="163" height="38" rx="6" fill="#1e2433" stroke="#2a3047" stroke-width="0.5"/>
+      <text x="117" y="165" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="600" fill="#e2e8f0">unidade_medida</text>
+      <text x="117" y="178" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#64748b">un, kg, m, l ...</text>
+
+      <rect x="36" y="198" width="163" height="38" rx="6" fill="#1e2433" stroke="#2a3047" stroke-width="0.5"/>
+      <text x="117" y="213" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="600" fill="#e2e8f0">insumo</text>
+      <text x="117" y="226" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#64748b">matéria-prima / componente</text>
+
+      <!-- DOMÍNIO: ESTRUTURA -->
+      <rect x="233" y="20" width="195" height="280" rx="10" fill="rgba(139,92,246,0.04)" stroke="rgba(139,92,246,0.25)" stroke-width="1"/>
+      <text x="330" y="43" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="600" fill="#a78bfa" letter-spacing="0.08em">ESTRUTURA</text>
+
+      <rect x="249" y="54" width="163" height="38" rx="6" fill="#1e2433" stroke="#2a3047" stroke-width="0.5"/>
+      <text x="330" y="69" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="600" fill="#e2e8f0">roteiro_producao</text>
+      <text x="330" y="82" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#64748b">versão + produto</text>
+
+      <rect x="249" y="102" width="163" height="38" rx="6" fill="#1e2433" stroke="#2a3047" stroke-width="0.5"/>
+      <text x="330" y="117" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="600" fill="#e2e8f0">operacao_roteiro</text>
+      <text x="330" y="130" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#64748b">sequência de operações</text>
+
+      <rect x="249" y="150" width="163" height="38" rx="6" fill="#1e2433" stroke="#2a3047" stroke-width="0.5"/>
+      <text x="330" y="165" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="600" fill="#e2e8f0">lista_materiais</text>
+      <text x="330" y="178" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#64748b">BOM · itens por produto</text>
+
+      <rect x="249" y="198" width="163" height="38" rx="6" fill="#1e2433" stroke="#2a3047" stroke-width="0.5"/>
+      <text x="330" y="213" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="600" fill="#e2e8f0">lista_materiais_item</text>
+      <text x="330" y="226" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#64748b">componentes da BOM</text>
+
+      <rect x="249" y="246" width="163" height="38" rx="6" fill="#1e2433" stroke="#2a3047" stroke-width="0.5"/>
+      <text x="330" y="261" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="600" fill="#e2e8f0">parametro_qualidade</text>
+      <text x="330" y="274" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#64748b">specs por operação</text>
+
+      <!-- DOMÍNIO: RECURSOS -->
+      <rect x="446" y="20" width="195" height="280" rx="10" fill="rgba(16,185,129,0.04)" stroke="rgba(16,185,129,0.25)" stroke-width="1"/>
+      <text x="543" y="43" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="600" fill="#10b981" letter-spacing="0.08em">RECURSOS</text>
+
+      <rect x="462" y="54" width="163" height="38" rx="6" fill="#1e2433" stroke="#2a3047" stroke-width="0.5"/>
+      <text x="543" y="69" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="600" fill="#e2e8f0">tipo_equipamento</text>
+      <text x="543" y="82" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#64748b">categoria de máquina</text>
+
+      <rect x="462" y="102" width="163" height="38" rx="6" fill="#1e2433" stroke="#2a3047" stroke-width="0.5"/>
+      <text x="543" y="117" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="600" fill="#e2e8f0">equipamento</text>
+      <text x="543" y="130" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#64748b">máquinas e recursos</text>
+
+      <rect x="462" y="150" width="163" height="38" rx="6" fill="#1e2433" stroke="#2a3047" stroke-width="0.5"/>
+      <text x="543" y="165" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="600" fill="#e2e8f0">equip_atributo</text>
+      <text x="543" y="178" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#64748b">atributos dinâmicos</text>
+
+      <rect x="462" y="198" width="163" height="38" rx="6" fill="#1e2433" stroke="#2a3047" stroke-width="0.5"/>
+      <text x="543" y="213" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="600" fill="#e2e8f0">turno</text>
+      <text x="543" y="226" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#64748b">horários de trabalho</text>
+
+      <rect x="462" y="246" width="163" height="38" rx="6" fill="#1e2433" stroke="#2a3047" stroke-width="0.5"/>
+      <text x="543" y="261" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="600" fill="#e2e8f0">operador</text>
+      <text x="543" y="274" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#64748b">colaboradores</text>
+
+      <!-- DOMÍNIO: EXECUÇÃO -->
+      <rect x="659" y="20" width="195" height="315" rx="10" fill="rgba(59,130,246,0.04)" stroke="rgba(59,130,246,0.25)" stroke-width="1"/>
+      <text x="756" y="43" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="600" fill="#3b82f6" letter-spacing="0.08em">EXECUÇÃO</text>
+
+      <rect x="675" y="54" width="163" height="38" rx="6" fill="#1e2433" stroke="#2a3047" stroke-width="0.5"/>
+      <text x="756" y="69" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="600" fill="#e2e8f0">ordem_venda</text>
+      <text x="756" y="82" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#64748b">pedido do cliente</text>
+
+      <rect x="675" y="102" width="163" height="38" rx="6" fill="#1e2433" stroke="#2a3047" stroke-width="0.5"/>
+      <text x="756" y="117" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="600" fill="#e2e8f0">ordem_producao</text>
+      <text x="756" y="130" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#64748b">OP de fabricação</text>
+
+      <rect x="675" y="150" width="163" height="38" rx="6" fill="#1e2433" stroke="#2a3047" stroke-width="0.5"/>
+      <text x="756" y="165" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="600" fill="#e2e8f0">op_operacao</text>
+      <text x="756" y="178" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#64748b">operações da OP</text>
+
+      <rect x="675" y="198" width="163" height="38" rx="6" fill="#1e2433" stroke="#2a3047" stroke-width="0.5"/>
+      <text x="756" y="213" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="600" fill="#e2e8f0">apontamento</text>
+      <text x="756" y="226" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#64748b">registro de execução</text>
+
+      <rect x="675" y="246" width="163" height="38" rx="6" fill="#1e2433" stroke="#2a3047" stroke-width="0.5"/>
+      <text x="756" y="261" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="600" fill="#e2e8f0">parada_producao</text>
+      <text x="756" y="274" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#64748b">registro de paradas</text>
+
+      <rect x="675" y="294" width="163" height="38" rx="6" fill="#1e2433" stroke="#2a3047" stroke-width="0.5"/>
+      <text x="756" y="309" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="600" fill="#e2e8f0">estoque_producao</text>
+      <text x="756" y="322" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#64748b">saldo do produzido</text>
+
+      <!-- DOMÍNIO: CONFIG -->
+      <rect x="20" y="345" width="420" height="115" rx="10" fill="rgba(100,116,139,0.04)" stroke="rgba(100,116,139,0.25)" stroke-width="1"/>
+      <text x="230" y="368" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="600" fill="#94a3b8" letter-spacing="0.08em">CONFIGURAÇÃO GERAL</text>
+
+      <rect x="36" y="379" width="185" height="38" rx="6" fill="#1e2433" stroke="#2a3047" stroke-width="0.5"/>
+      <text x="128" y="394" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="600" fill="#e2e8f0">usuario</text>
+      <text x="128" y="407" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#64748b">login de rede · perfil</text>
+
+      <rect x="235" y="379" width="185" height="38" rx="6" fill="#1e2433" stroke="#2a3047" stroke-width="0.5"/>
+      <text x="327" y="394" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="600" fill="#e2e8f0">motivo_parada</text>
+      <text x="327" y="407" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#64748b">tipo de parada (OEE)</text>
+
+      <rect x="36" y="427" width="185" height="28" rx="6" fill="#1e2433" stroke="#2a3047" stroke-width="0.5"/>
+      <text x="128" y="445" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="600" fill="#e2e8f0">tipo_defeito</text>
+
+      <rect x="235" y="427" width="185" height="28" rx="6" fill="#1e2433" stroke="#2a3047" stroke-width="0.5"/>
+      <text x="327" y="445" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="600" fill="#e2e8f0">calendario_producao</text>
+
+      <!-- SETAS DE RELACIONAMENTO -->
+      <!-- tipo_produto → produto -->
+      <line x1="117" y1="92" x2="117" y2="102" stroke="#334155" stroke-width="1" marker-end="url(#arr)"/>
+      <!-- produto → roteiro -->
+      <line x1="199" y1="121" x2="249" y2="121" stroke="#334155" stroke-width="1" marker-end="url(#arr)"/>
+      <!-- produto → lista_materiais -->
+      <line x1="199" y1="168" x2="249" y2="168" stroke="#334155" stroke-width="1" marker-end="url(#arr)"/>
+      <!-- roteiro → op_roteiro -->
+      <line x1="330" y1="92" x2="330" y2="102" stroke="#334155" stroke-width="1" marker-end="url(#arr)"/>
+      <!-- lista_mat → lista_mat_item -->
+      <line x1="330" y1="188" x2="330" y2="198" stroke="#334155" stroke-width="1" marker-end="url(#arr)"/>
+      <!-- tipo_equip → equip -->
+      <line x1="543" y1="92" x2="543" y2="102" stroke="#334155" stroke-width="1" marker-end="url(#arr)"/>
+      <!-- equip → equip_atributo -->
+      <line x1="543" y1="140" x2="543" y2="150" stroke="#334155" stroke-width="1" marker-end="url(#arr)"/>
+      <!-- ordem_venda → ordem_producao -->
+      <line x1="756" y1="92" x2="756" y2="102" stroke="#334155" stroke-width="1" marker-end="url(#arr)"/>
+      <!-- ordem_producao → op_operacao -->
+      <line x1="756" y1="140" x2="756" y2="150" stroke="#334155" stroke-width="1" marker-end="url(#arr)"/>
+      <!-- op_operacao → apontamento -->
+      <line x1="756" y1="188" x2="756" y2="198" stroke="#334155" stroke-width="1" marker-end="url(#arr)"/>
+      <!-- apontamento → parada -->
+      <line x1="756" y1="236" x2="756" y2="246" stroke="#334155" stroke-width="1" marker-end="url(#arr)"/>
+      <!-- apontamento → estoque -->
+      <line x1="756" y1="284" x2="756" y2="294" stroke="#334155" stroke-width="1" marker-end="url(#arr)"/>
+      <!-- ordem_producao → produto (cross) -->
+      <path d="M675 121 L641 121 L641 48 L412 48 L412 121 L412 121" fill="none" stroke="#334155" stroke-width="1" stroke-dasharray="4 3"/>
+
+      <!-- unidade_medida label -->
+      <text x="870" y="480" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#334155">— — relacionamento</text>
+      <text x="878" y="496" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#334155">——  hierarquia direta</text>
+    </svg>
+
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:rgba(6,182,212,0.4);border:1px solid #06b6d4"></div>Produto</div>
+      <div class="legend-item"><div class="legend-dot" style="background:rgba(139,92,246,0.4);border:1px solid #a78bfa"></div>Estrutura de produção</div>
+      <div class="legend-item"><div class="legend-dot" style="background:rgba(16,185,129,0.4);border:1px solid #10b981"></div>Recursos</div>
+      <div class="legend-item"><div class="legend-dot" style="background:rgba(59,130,246,0.4);border:1px solid #3b82f6"></div>Execução</div>
+      <div class="legend-item"><div class="legend-dot" style="background:rgba(100,116,139,0.4);border:1px solid #64748b"></div>Config. geral</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     PRODUTO
+═══════════════════════════════════════════ -->
+<section id="produto">
+  <div class="section-header">
+    <div class="section-icon icon-teal">◈</div>
+    <h2>Domínio: Produto</h2>
+    <span class="cnt">6 tabelas · siderurgia: liga + política de lote</span>
+  </div>
+
+  <div class="note-box info" style="margin-bottom:20px">
+    <span class="note-icon">ℹ</span>
+    <span>POC siderúrgico: a unidade de produção é <strong>kg</strong>. Cada produto (liga de aço) carrega sua <strong>política de lote</strong> — janela metalurgicamente válida de corrida. A explosão usa essa política para fragmentar OVs em OPs de tamanho correto. A tabela <code>familia_liga</code> governa o custo de sequenciamento entre ligas distintas.</span>
+  </div>
+
+  <div class="tables-grid">
+
+    <div class="table-card">
+      <div class="table-card-header">
+        <span class="table-name">unidade_medida</span>
+        <span class="table-desc">tabela base</span>
+      </div>
+      <pre><span class="kw">CREATE TABLE</span> <span class="typ">unidade_medida</span> (
+  id          <span class="typ">SMALLINT</span>     <span class="con">PRIMARY KEY AUTOINCREMENT</span>,
+  sigla       <span class="typ">VARCHAR(10)</span>  <span class="con">NOT NULL UNIQUE</span>,
+  <span class="cm">-- siderurgia: KG é a unidade principal</span>
+  descricao   <span class="typ">VARCHAR(60)</span>  <span class="con">NOT NULL</span>,
+  ativo       <span class="typ">BOOLEAN</span>      <span class="con">NOT NULL DEFAULT</span> <span class="str">TRUE</span>
+);</pre>
+    </div>
+
+    <div class="table-card">
+      <div class="table-card-header">
+        <span class="table-name">familia_liga</span>
+        <span class="table-desc">família metalúrgica · governa setup de troca</span>
+      </div>
+      <pre><span class="kw">CREATE TABLE</span> <span class="typ">familia_liga</span> (
+  id                   <span class="typ">SMALLINT</span>      <span class="con">PRIMARY KEY AUTOINCREMENT</span>,
+  codigo               <span class="typ">VARCHAR(20)</span>   <span class="con">NOT NULL UNIQUE</span>,
+  <span class="cm">-- ex: ACO_CARBONO, ACO_INOX, ACO_FERRAMENTA</span>
+  descricao            <span class="typ">VARCHAR(150)</span>  <span class="con">NOT NULL</span>,
+  setup_troca_min      <span class="typ">DECIMAL(8,2)</span>  <span class="con">NOT NULL DEFAULT</span> <span class="str">0</span>,
+  <span class="cm">-- tempo de limpeza/preparo ao trocar de família</span>
+  permite_campaign     <span class="typ">BOOLEAN</span>       <span class="con">NOT NULL DEFAULT</span> <span class="str">TRUE</span>,
+  <span class="cm">-- se OVs desta família podem ser agrupadas em corrida</span>
+  ordem_sequencia_pref <span class="typ">SMALLINT</span>,
+  <span class="cm">-- posição preferencial no sequenciamento (1=primeiro)</span>
+  observacoes          <span class="typ">TEXT</span>,
+  ativo                <span class="typ">BOOLEAN</span>       <span class="con">NOT NULL DEFAULT</span> <span class="str">TRUE</span>
+);</pre>
+    </div>
+
+    <div class="table-card">
+      <div class="table-card-header">
+        <span class="table-name">tipo_produto</span>
+        <span class="table-desc">classificação</span>
+      </div>
+      <pre><span class="kw">CREATE TABLE</span> <span class="typ">tipo_produto</span> (
+  id          <span class="typ">SMALLINT</span>     <span class="con">PRIMARY KEY AUTOINCREMENT</span>,
+  codigo      <span class="typ">VARCHAR(20)</span>  <span class="con">NOT NULL UNIQUE</span>,
+  descricao   <span class="typ">VARCHAR(100)</span> <span class="con">NOT NULL</span>,
+  ativo       <span class="typ">BOOLEAN</span>      <span class="con">NOT NULL DEFAULT</span> <span class="str">TRUE</span>
+);</pre>
+    </div>
+
+    <div class="table-card">
+      <div class="table-card-header">
+        <span class="table-name">produto</span>
+        <span class="table-desc">liga de aço · mestre com política de lote inline</span>
+      </div>
+      <pre><span class="kw">CREATE TABLE</span> <span class="typ">produto</span> (
+  id                   <span class="typ">INT</span>           <span class="con">PRIMARY KEY AUTOINCREMENT</span>,
+  codigo               <span class="typ">VARCHAR(30)</span>   <span class="con">NOT NULL UNIQUE</span>,
+  <span class="cm">-- ex: SAE1020, AISI304, DIN42CrMo4</span>
+  descricao            <span class="typ">VARCHAR(150)</span>  <span class="con">NOT NULL</span>,
+  descricao_curta      <span class="typ">VARCHAR(60)</span>,
+  id_tipo_produto      <span class="typ">SMALLINT</span>      <span class="con">NOT NULL REFERENCES</span> tipo_produto(id),
+  id_familia_liga      <span class="typ">SMALLINT</span>      <span class="con">NOT NULL REFERENCES</span> familia_liga(id),
+  id_unidade           <span class="typ">SMALLINT</span>      <span class="con">NOT NULL REFERENCES</span> unidade_medida(id),
+  <span class="cm">-- ── Política de Lote ──────────────────────</span>
+  lote_minimo_kg       <span class="typ">DECIMAL(12,3)</span> <span class="con">NOT NULL</span>,
+  <span class="cm">-- corrida abaixo deste peso é metalurgicamente inviável</span>
+  lote_maximo_kg       <span class="typ">DECIMAL(12,3)</span> <span class="con">NOT NULL</span>,
+  <span class="cm">-- capacidade física máxima para esta liga</span>
+  lote_padrao_kg       <span class="typ">DECIMAL(12,3)</span> <span class="con">NOT NULL</span>,
+  <span class="cm">-- tamanho ideal de corrida (entre mín e máx)</span>
+  lote_multiplo_kg     <span class="typ">DECIMAL(12,3)</span> <span class="con">DEFAULT</span> <span class="str">0</span>,
+  <span class="cm">-- se > 0: lotes devem ser múltiplos deste valor</span>
+  <span class="cm">-- ex: 5.0 → lotes de 10, 15, 20... kg (não 12 ou 17)</span>
+  politica_residuo     <span class="typ">VARCHAR(20)</span>   <span class="con">NOT NULL DEFAULT</span> <span class="str">'NOVA_OP'</span>,
+  <span class="cm">-- o que fazer com o saldo quando qtde_ov % lote != 0:
+  -- NOVA_OP      → gera OP extra com o resíduo (se >= lote_min)
+  -- ABSORVER     → distribui o resíduo nas OPs anteriores
+  -- REJEITAR     → bloqueia a OV se não couber em lotes exatos</span>
+  permite_campaign     <span class="typ">BOOLEAN</span>       <span class="con">NOT NULL DEFAULT</span> <span class="str">TRUE</span>,
+  <span class="cm">-- herda de familia_liga mas pode ser sobrescrito por produto</span>
+  <span class="cm">-- ── Dados gerais ──────────────────────────</span>
+  lead_time_dias       <span class="typ">SMALLINT</span>      <span class="con">DEFAULT</span> <span class="str">0</span>,
+  observacoes          <span class="typ">TEXT</span>,
+  ativo                <span class="typ">BOOLEAN</span>       <span class="con">NOT NULL DEFAULT</span> <span class="str">TRUE</span>,
+  criado_em            <span class="typ">TIMESTAMP</span>     <span class="con">NOT NULL DEFAULT</span> <span class="fn">NOW()</span>,
+  atualizado_em        <span class="typ">TIMESTAMP</span>     <span class="con">NOT NULL DEFAULT</span> <span class="fn">NOW()</span>,
+  <span class="cm">-- ── Constraint de integridade da política ─</span>
+  <span class="con">CONSTRAINT</span> chk_lote_minmax
+    <span class="con">CHECK</span> (lote_minimo_kg > <span class="str">0</span>
+       <span class="con">AND</span> lote_maximo_kg >= lote_minimo_kg
+       <span class="con">AND</span> lote_padrao_kg >= lote_minimo_kg
+       <span class="con">AND</span> lote_padrao_kg <= lote_maximo_kg),
+  <span class="con">CONSTRAINT</span> chk_multiplo
+    <span class="con">CHECK</span> (lote_multiplo_kg = <span class="str">0</span>
+       <span class="con">OR</span>  lote_multiplo_kg <= lote_minimo_kg)
+);</pre>
+    </div>
+
+    <div class="table-card" style="grid-column: 1 / -1;">
+      <div class="table-card-header">
+        <span class="table-name">produto_regra</span>
+        <span class="table-desc">regras adicionais parametrizáveis por produto · extensível</span>
+      </div>
+      <pre><span class="kw">CREATE TABLE</span> <span class="typ">produto_regra</span> (
+  id              <span class="typ">INT</span>          <span class="con">PRIMARY KEY AUTOINCREMENT</span>,
+  id_produto      <span class="typ">INT</span>          <span class="con">NOT NULL REFERENCES</span> produto(id),
+  tipo_regra      <span class="typ">VARCHAR(40)</span>  <span class="con">NOT NULL</span>,
+  <span class="cm">-- TEMP_FORNO_MIN | TEMP_FORNO_MAX | TAXA_RESFRIAMENTO
+  -- COMPOSICAO_CHECK | COMPATIBILIDADE_FORNO | custom...</span>
+  parametro       <span class="typ">VARCHAR(80)</span>  <span class="con">NOT NULL</span>,
+  <span class="cm">-- nome do parâmetro que a regra controla</span>
+  valor_min       <span class="typ">DECIMAL(14,4)</span>,
+  valor_max       <span class="typ">DECIMAL(14,4)</span>,
+  valor_nominal   <span class="typ">DECIMAL(14,4)</span>,
+  unidade         <span class="typ">VARCHAR(20)</span>,
+  <span class="cm">-- ex: °C, %C, m/s, bar</span>
+  aplicar_em      <span class="typ">VARCHAR(20)</span>  <span class="con">NOT NULL DEFAULT</span> <span class="str">'EXPLOSAO'</span>,
+  <span class="cm">-- EXPLOSAO   → validada antes de gerar OPs
+  -- APONTAMENTO → validada ao registrar produção
+  -- AMBOS</span>
+  acao_violacao   <span class="typ">VARCHAR(20)</span>  <span class="con">NOT NULL DEFAULT</span> <span class="str">'ALERTAR'</span>,
+  <span class="cm">-- ALERTAR   → avisa mas não bloqueia
+  -- BLOQUEAR  → impede a operação</span>
+  mensagem        <span class="typ">VARCHAR(255)</span>,
+  <span class="cm">-- mensagem exibida ao operador/planejador</span>
+  ativo           <span class="typ">BOOLEAN</span>      <span class="con">NOT NULL DEFAULT</span> <span class="str">TRUE</span>,
+  <span class="con">UNIQUE</span>(id_produto, tipo_regra, parametro)
+);</pre>
+    </div>
+
+    <div class="table-card">
+      <div class="table-card-header">
+        <span class="table-name">insumo</span>
+        <span class="table-desc">matéria-prima e componentes</span>
+      </div>
+      <pre><span class="kw">CREATE TABLE</span> <span class="typ">insumo</span> (
+  id              <span class="typ">INT</span>          <span class="con">PRIMARY KEY AUTOINCREMENT</span>,
+  codigo          <span class="typ">VARCHAR(30)</span>  <span class="con">NOT NULL UNIQUE</span>,
+  descricao       <span class="typ">VARCHAR(150)</span> <span class="con">NOT NULL</span>,
+  tipo            <span class="typ">VARCHAR(20)</span>  <span class="con">NOT NULL</span>,
+  <span class="cm">-- SUCATA | FERRO_GUSA | FERRO_LIGA | ESCORIFICANTE | OUTROS</span>
+  id_unidade      <span class="typ">SMALLINT</span>     <span class="con">NOT NULL REFERENCES</span> unidade_medida(id),
+  estoque_minimo  <span class="typ">DECIMAL(12,4)</span> <span class="con">DEFAULT</span> <span class="str">0</span>,
+  observacoes     <span class="typ">TEXT</span>,
+  ativo           <span class="typ">BOOLEAN</span>      <span class="con">NOT NULL DEFAULT</span> <span class="str">TRUE</span>,
+  criado_em       <span class="typ">TIMESTAMP</span>    <span class="con">NOT NULL DEFAULT</span> <span class="fn">NOW()</span>
+);</pre>
+    </div>
+
+    <div class="table-card">
+      <div class="table-card-header">
+        <span class="table-name">familia_liga_compatibilidade</span>
+        <span class="table-desc">custo de troca entre famílias · matriz de sequenciamento</span>
+      </div>
+      <pre><span class="kw">CREATE TABLE</span> <span class="typ">familia_liga_compatibilidade</span> (
+  id               <span class="typ">SMALLINT</span>     <span class="con">PRIMARY KEY AUTOINCREMENT</span>,
+  id_familia_de    <span class="typ">SMALLINT</span>     <span class="con">NOT NULL REFERENCES</span> familia_liga(id),
+  id_familia_para  <span class="typ">SMALLINT</span>     <span class="con">NOT NULL REFERENCES</span> familia_liga(id),
+  setup_min        <span class="typ">DECIMAL(8,2)</span> <span class="con">NOT NULL</span>,
+  <span class="cm">-- minutos de preparação para trocar da família DE para PARA</span>
+  <span class="cm">-- ex: Aço Carbono → Inox = 240 min (limpeza profunda)
+  --     Inox → Inox    =   0 min (mesma família)</span>
+  permitido        <span class="typ">BOOLEAN</span>      <span class="con">NOT NULL DEFAULT</span> <span class="str">TRUE</span>,
+  <span class="cm">-- FALSE = transição proibida (ex: após aço com Pb, forno
+  --         não pode fazer aço alimentício sem reforma)</span>
+  observacoes      <span class="typ">VARCHAR(255)</span>,
+  <span class="con">UNIQUE</span>(id_familia_de, id_familia_para)
+);</pre>
+    </div>
+
+  </div>
+
+  <div class="note-box warn" style="margin-top:16px">
+    <span class="note-icon">⚠</span>
+    <span><strong>Constraints no banco vs regras na aplicação:</strong> os <code>CHECK</code> em <code>produto</code> garantem integridade mínima (mín ≤ padrão ≤ máx). As regras mais complexas de <code>produto_regra</code> são validadas pela aplicação na explosão e no apontamento — o banco não tem como expressar lógica condicional entre tabelas via <code>CHECK</code> de forma portável.</span>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     ESTRUTURA DE PRODUÇÃO
+═══════════════════════════════════════════ -->
+<section id="estrutura">
+  <div class="section-header">
+    <div class="section-icon icon-purple">◫</div>
+    <h2>Domínio: Estrutura de Produção</h2>
+    <span class="cnt">5 tabelas</span>
+  </div>
+
+  <div class="tables-grid">
+
+    <div class="table-card">
+      <div class="table-card-header">
+        <span class="table-name">roteiro_producao</span>
+        <span class="table-desc">header do roteiro com versão</span>
+      </div>
+      <pre><span class="kw">CREATE TABLE</span> <span class="typ">roteiro_producao</span> (
+  id              <span class="typ">INT</span>          <span class="con">PRIMARY KEY AUTOINCREMENT</span>,
+  id_produto      <span class="typ">INT</span>          <span class="con">NOT NULL REFERENCES</span> produto(id),
+  versao          <span class="typ">SMALLINT</span>     <span class="con">NOT NULL DEFAULT</span> <span class="str">1</span>,
+  descricao       <span class="typ">VARCHAR(150)</span>,
+  vigente         <span class="typ">BOOLEAN</span>      <span class="con">NOT NULL DEFAULT</span> <span class="str">FALSE</span>,
+  <span class="cm">-- apenas 1 roteiro pode ser vigente por produto</span>
+  data_vigencia   <span class="typ">DATE</span>,
+  observacoes     <span class="typ">TEXT</span>,
+  criado_por      <span class="typ">INT</span>          <span class="con">REFERENCES</span> usuario(id),
+  criado_em       <span class="typ">TIMESTAMP</span>    <span class="con">NOT NULL DEFAULT</span> <span class="fn">NOW()</span>,
+  <span class="con">UNIQUE</span>(id_produto, versao)
+);</pre>
+    </div>
+
+    <div class="table-card">
+      <div class="table-card-header">
+        <span class="table-name">operacao_roteiro</span>
+        <span class="table-desc">etapas do processo produtivo</span>
+      </div>
+      <pre><span class="kw">CREATE TABLE</span> <span class="typ">operacao_roteiro</span> (
+  id               <span class="typ">INT</span>          <span class="con">PRIMARY KEY AUTOINCREMENT</span>,
+  id_roteiro       <span class="typ">INT</span>          <span class="con">NOT NULL REFERENCES</span> roteiro_producao(id),
+  sequencia        <span class="typ">SMALLINT</span>     <span class="con">NOT NULL</span>,
+  <span class="cm">-- ex: 10, 20, 30 (múltiplos de 10)</span>
+  descricao        <span class="typ">VARCHAR(150)</span> <span class="con">NOT NULL</span>,
+  id_tipo_equip    <span class="typ">SMALLINT</span>     <span class="con">REFERENCES</span> tipo_equipamento(id),
+  <span class="cm">-- tipo de equipamento necessário</span>
+  tempo_setup_min  <span class="typ">DECIMAL(8,2)</span> <span class="con">DEFAULT</span> <span class="str">0</span>,
+  tempo_ciclo_min  <span class="typ">DECIMAL(8,4)</span> <span class="con">NOT NULL</span>,
+  <span class="cm">-- tempo por unidade produzida</span>
+  requer_operador  <span class="typ">BOOLEAN</span>      <span class="con">DEFAULT</span> <span class="str">TRUE</span>,
+  instrucoes       <span class="typ">TEXT</span>,
+  ativo            <span class="typ">BOOLEAN</span>      <span class="con">NOT NULL DEFAULT</span> <span class="str">TRUE</span>,
+  <span class="con">UNIQUE</span>(id_roteiro, sequencia)
+);</pre>
+    </div>
+
+    <div class="table-card">
+      <div class="table-card-header">
+        <span class="table-name">lista_materiais</span>
+        <span class="table-desc">BOM — cabeçalho</span>
+      </div>
+      <pre><span class="kw">CREATE TABLE</span> <span class="typ">lista_materiais</span> (
+  id              <span class="typ">INT</span>          <span class="con">PRIMARY KEY AUTOINCREMENT</span>,
+  id_produto      <span class="typ">INT</span>          <span class="con">NOT NULL REFERENCES</span> produto(id),
+  versao          <span class="typ">SMALLINT</span>     <span class="con">NOT NULL DEFAULT</span> <span class="str">1</span>,
+  vigente         <span class="typ">BOOLEAN</span>      <span class="con">NOT NULL DEFAULT</span> <span class="str">FALSE</span>,
+  quantidade_base <span class="typ">DECIMAL(12,4)</span> <span class="con">NOT NULL DEFAULT</span> <span class="str">1</span>,
+  <span class="cm">-- qtde do produto que essa BOM produz</span>
+  observacoes     <span class="typ">TEXT</span>,
+  criado_em       <span class="typ">TIMESTAMP</span>    <span class="con">NOT NULL DEFAULT</span> <span class="fn">NOW()</span>,
+  <span class="con">UNIQUE</span>(id_produto, versao)
+);</pre>
+    </div>
+
+    <div class="table-card">
+      <div class="table-card-header">
+        <span class="table-name">lista_materiais_item</span>
+        <span class="table-desc">componentes da BOM</span>
+      </div>
+      <pre><span class="kw">CREATE TABLE</span> <span class="typ">lista_materiais_item</span> (
+  id              <span class="typ">INT</span>          <span class="con">PRIMARY KEY AUTOINCREMENT</span>,
+  id_lista        <span class="typ">INT</span>          <span class="con">NOT NULL REFERENCES</span> lista_materiais(id),
+  id_insumo       <span class="typ">INT</span>          <span class="con">NOT NULL REFERENCES</span> insumo(id),
+  quantidade      <span class="typ">DECIMAL(12,6)</span> <span class="con">NOT NULL</span>,
+  percentual_perda <span class="typ">DECIMAL(5,2)</span> <span class="con">DEFAULT</span> <span class="str">0</span>,
+  <span class="cm">-- % de perda planejada no processo</span>
+  id_operacao     <span class="typ">INT</span>          <span class="con">REFERENCES</span> operacao_roteiro(id),
+  <span class="cm">-- em qual operação é consumido (opcional)</span>
+  observacoes     <span class="typ">VARCHAR(200)</span>
+);</pre>
+    </div>
+
+    <div class="table-card" style="grid-column: 1 / -1;">
+      <div class="table-card-header">
+        <span class="table-name">parametro_qualidade</span>
+        <span class="table-desc">especificações de controle por operação</span>
+      </div>
+      <pre><span class="kw">CREATE TABLE</span> <span class="typ">parametro_qualidade</span> (
+  id              <span class="typ">INT</span>          <span class="con">PRIMARY KEY AUTOINCREMENT</span>,
+  id_operacao     <span class="typ">INT</span>          <span class="con">NOT NULL REFERENCES</span> operacao_roteiro(id),
+  descricao       <span class="typ">VARCHAR(150)</span> <span class="con">NOT NULL</span>,  <span class="cm">-- ex: "Temperatura de injeção"</span>
+  tipo_valor      <span class="typ">VARCHAR(20)</span>  <span class="con">NOT NULL</span>,  <span class="cm">-- NUMERICO | TEXTO | BOOLEANO | LISTA</span>
+  valor_minimo    <span class="typ">DECIMAL(14,4)</span>,             <span class="cm">-- para tipo NUMERICO</span>
+  valor_maximo    <span class="typ">DECIMAL(14,4)</span>,
+  valor_nominal   <span class="typ">DECIMAL(14,4)</span>,
+  unidade         <span class="typ">VARCHAR(20)</span>,               <span class="cm">-- ex: °C, bar, mm</span>
+  opcoes_lista    <span class="typ">TEXT</span>,                       <span class="cm">-- JSON: ["OK","NOK","REPARO"] para tipo LISTA</span>
+  obrigatorio     <span class="typ">BOOLEAN</span>      <span class="con">NOT NULL DEFAULT</span> <span class="str">TRUE</span>,
+  ativo           <span class="typ">BOOLEAN</span>      <span class="con">NOT NULL DEFAULT</span> <span class="str">TRUE</span>
+);</pre>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     RECURSOS
+═══════════════════════════════════════════ -->
+<section id="recursos">
+  <div class="section-header">
+    <div class="section-icon icon-green">◉</div>
+    <h2>Domínio: Recursos</h2>
+    <span class="cnt">5 tabelas</span>
+  </div>
+
+  <div class="tables-grid">
+
+    <div class="table-card">
+      <div class="table-card-header">
+        <span class="table-name">tipo_equipamento</span>
+        <span class="table-desc">categorias de máquina</span>
+      </div>
+      <pre><span class="kw">CREATE TABLE</span> <span class="typ">tipo_equipamento</span> (
+  id          <span class="typ">SMALLINT</span>     <span class="con">PRIMARY KEY AUTOINCREMENT</span>,
+  codigo      <span class="typ">VARCHAR(20)</span>  <span class="con">NOT NULL UNIQUE</span>,
+  descricao   <span class="typ">VARCHAR(100)</span> <span class="con">NOT NULL</span>,
+  ativo       <span class="typ">BOOLEAN</span>      <span class="con">NOT NULL DEFAULT</span> <span class="str">TRUE</span>
+);</pre>
+    </div>
+
+    <div class="table-card">
+      <div class="table-card-header">
+        <span class="table-name">equipamento</span>
+        <span class="table-desc">máquinas e recursos físicos</span>
+      </div>
+      <pre><span class="kw">CREATE TABLE</span> <span class="typ">equipamento</span> (
+  id              <span class="typ">INT</span>          <span class="con">PRIMARY KEY AUTOINCREMENT</span>,
+  codigo          <span class="typ">VARCHAR(30)</span>  <span class="con">NOT NULL UNIQUE</span>,
+  descricao       <span class="typ">VARCHAR(150)</span> <span class="con">NOT NULL</span>,
+  id_tipo         <span class="typ">SMALLINT</span>     <span class="con">NOT NULL REFERENCES</span> tipo_equipamento(id),
+  numero_serie    <span class="typ">VARCHAR(60)</span>,
+  fabricante      <span class="typ">VARCHAR(100)</span>,
+  modelo          <span class="typ">VARCHAR(100)</span>,
+  ano_fabricacao  <span class="typ">SMALLINT</span>,
+  data_aquisicao  <span class="typ">DATE</span>,
+  ativo           <span class="typ">BOOLEAN</span>      <span class="con">NOT NULL DEFAULT</span> <span class="str">TRUE</span>,
+  observacoes     <span class="typ">TEXT</span>
+);</pre>
+    </div>
+
+    <div class="table-card">
+      <div class="table-card-header">
+        <span class="table-name">equip_atributo</span>
+        <span class="table-desc">atributos dinâmicos por equipamento</span>
+      </div>
+      <pre><span class="kw">CREATE TABLE</span> <span class="typ">equip_atributo</span> (
+  id              <span class="typ">INT</span>          <span class="con">PRIMARY KEY AUTOINCREMENT</span>,
+  id_equipamento  <span class="typ">INT</span>          <span class="con">NOT NULL REFERENCES</span> equipamento(id),
+  atributo        <span class="typ">VARCHAR(80)</span>  <span class="con">NOT NULL</span>,
+  <span class="cm">-- ex: "Potência (kW)", "Pressão máxima (bar)"</span>
+  valor           <span class="typ">VARCHAR(200)</span> <span class="con">NOT NULL</span>,
+  <span class="con">UNIQUE</span>(id_equipamento, atributo)
+);</pre>
+    </div>
+
+    <div class="table-card">
+      <div class="table-card-header">
+        <span class="table-name">turno</span>
+        <span class="table-desc">horários de trabalho</span>
+      </div>
+      <pre><span class="kw">CREATE TABLE</span> <span class="typ">turno</span> (
+  id              <span class="typ">SMALLINT</span>     <span class="con">PRIMARY KEY AUTOINCREMENT</span>,
+  codigo          <span class="typ">VARCHAR(20)</span>  <span class="con">NOT NULL UNIQUE</span>,
+  <span class="cm">-- ex: MANHA, TARDE, NOITE</span>
+  descricao       <span class="typ">VARCHAR(80)</span>  <span class="con">NOT NULL</span>,
+  hora_inicio     <span class="typ">TIME</span>         <span class="con">NOT NULL</span>,
+  hora_fim        <span class="typ">TIME</span>         <span class="con">NOT NULL</span>,
+  horas_disponiveis <span class="typ">DECIMAL(4,2)</span> <span class="con">NOT NULL</span>,
+  <span class="cm">-- horas produtivas (descontando intervalos)</span>
+  ativo           <span class="typ">BOOLEAN</span>      <span class="con">NOT NULL DEFAULT</span> <span class="str">TRUE</span>
+);</pre>
+    </div>
+
+    <div class="table-card" style="grid-column: 1 / -1;">
+      <div class="table-card-header">
+        <span class="table-name">operador</span>
+        <span class="table-desc">colaboradores do chão de fábrica</span>
+      </div>
+      <pre><span class="kw">CREATE TABLE</span> <span class="typ">operador</span> (
+  id              <span class="typ">INT</span>          <span class="con">PRIMARY KEY AUTOINCREMENT</span>,
+  matricula       <span class="typ">VARCHAR(30)</span>  <span class="con">NOT NULL UNIQUE</span>,
+  nome            <span class="typ">VARCHAR(150)</span> <span class="con">NOT NULL</span>,
+  id_turno_padrao <span class="typ">SMALLINT</span>     <span class="con">REFERENCES</span> turno(id),
+  funcao          <span class="typ">VARCHAR(80)</span>,
+  <span class="cm">-- cargo/função ex: "Operador CNC", "Montador Sênior"</span>
+  ativo           <span class="typ">BOOLEAN</span>      <span class="con">NOT NULL DEFAULT</span> <span class="str">TRUE</span>,
+  criado_em       <span class="typ">TIMESTAMP</span>    <span class="con">NOT NULL DEFAULT</span> <span class="fn">NOW()</span>
+);</pre>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     EXECUÇÃO
+═══════════════════════════════════════════ -->
+<section id="execucao">
+  <div class="section-header">
+    <div class="section-icon icon-blue">▶</div>
+    <h2>Domínio: Execução</h2>
+    <span class="cnt">6 tabelas</span>
+  </div>
+
+  <div class="tables-grid">
+
+    <div class="table-card">
+      <div class="table-card-header">
+        <span class="table-name">ordem_venda</span>
+        <span class="table-desc">pedido comercial</span>
+      </div>
+      <pre><span class="kw">CREATE TABLE</span> <span class="typ">ordem_venda</span> (
+  id              <span class="typ">INT</span>          <span class="con">PRIMARY KEY AUTOINCREMENT</span>,
+  numero          <span class="typ">VARCHAR(30)</span>  <span class="con">NOT NULL UNIQUE</span>,
+  cliente_nome    <span class="typ">VARCHAR(200)</span> <span class="con">NOT NULL</span>,
+  cliente_cnpj    <span class="typ">VARCHAR(20)</span>,
+  cliente_ref     <span class="typ">VARCHAR(80)</span>,  <span class="cm">-- nº pedido do cliente</span>
+  data_emissao    <span class="typ">DATE</span>         <span class="con">NOT NULL</span>,
+  data_entrega    <span class="typ">DATE</span>         <span class="con">NOT NULL</span>,
+  status          <span class="typ">VARCHAR(20)</span>  <span class="con">NOT NULL DEFAULT</span> <span class="str">'ABERTA'</span>,
+  <span class="cm">-- ABERTA | EM_PRODUCAO | CONCLUIDA | CANCELADA</span>
+  observacoes     <span class="typ">TEXT</span>,
+  criado_por      <span class="typ">INT</span>          <span class="con">REFERENCES</span> usuario(id),
+  criado_em       <span class="typ">TIMESTAMP</span>    <span class="con">NOT NULL DEFAULT</span> <span class="fn">NOW()</span>
+);</pre>
+    </div>
+
+    <div class="table-card">
+      <div class="table-card-header">
+        <span class="table-name">ordem_producao</span>
+        <span class="table-desc">OP de fabricação</span>
+      </div>
+      <pre><span class="kw">CREATE TABLE</span> <span class="typ">ordem_producao</span> (
+  id              <span class="typ">INT</span>          <span class="con">PRIMARY KEY AUTOINCREMENT</span>,
+  numero          <span class="typ">VARCHAR(30)</span>  <span class="con">NOT NULL UNIQUE</span>,
+  id_ordem_venda  <span class="typ">INT</span>          <span class="con">REFERENCES</span> ordem_venda(id),
+  <span class="cm">-- pode ser uma OP avulsa (sem OV)</span>
+  id_produto      <span class="typ">INT</span>          <span class="con">NOT NULL REFERENCES</span> produto(id),
+  id_roteiro      <span class="typ">INT</span>          <span class="con">NOT NULL REFERENCES</span> roteiro_producao(id),
+  id_lista_mat    <span class="typ">INT</span>          <span class="con">REFERENCES</span> lista_materiais(id),
+  quantidade      <span class="typ">DECIMAL(12,4)</span> <span class="con">NOT NULL</span>,
+  data_prevista   <span class="typ">DATE</span>         <span class="con">NOT NULL</span>,
+  data_inicio     <span class="typ">TIMESTAMP</span>,
+  data_fim        <span class="typ">TIMESTAMP</span>,
+  status          <span class="typ">VARCHAR(20)</span>  <span class="con">NOT NULL DEFAULT</span> <span class="str">'PLANEJADA'</span>,
+  <span class="cm">-- PLANEJADA | LIBERADA | EM_PRODUCAO | CONCLUIDA | CANCELADA</span>
+  prioridade      <span class="typ">SMALLINT</span>     <span class="con">DEFAULT</span> <span class="str">5</span>,  <span class="cm">-- 1=urgente, 10=baixa</span>
+  observacoes     <span class="typ">TEXT</span>,
+  criado_por      <span class="typ">INT</span>          <span class="con">REFERENCES</span> usuario(id),
+  criado_em       <span class="typ">TIMESTAMP</span>    <span class="con">NOT NULL DEFAULT</span> <span class="fn">NOW()</span>
+);</pre>
+    </div>
+
+    <div class="table-card" style="grid-column: 1 / -1;">
+      <div class="table-card-header">
+        <span class="table-name">op_operacao</span>
+        <span class="table-desc">cópia das operações do roteiro na OP (snapshot)</span>
+      </div>
+      <pre><span class="kw">CREATE TABLE</span> <span class="typ">op_operacao</span> (
+  id               <span class="typ">INT</span>          <span class="con">PRIMARY KEY AUTOINCREMENT</span>,
+  id_op            <span class="typ">INT</span>          <span class="con">NOT NULL REFERENCES</span> ordem_producao(id),
+  id_operacao_rot  <span class="typ">INT</span>          <span class="con">NOT NULL REFERENCES</span> operacao_roteiro(id),
+  <span class="cm">-- referência ao roteiro original (para rastreabilidade)</span>
+  sequencia        <span class="typ">SMALLINT</span>     <span class="con">NOT NULL</span>,
+  descricao        <span class="typ">VARCHAR(150)</span> <span class="con">NOT NULL</span>,
+  id_equipamento   <span class="typ">INT</span>          <span class="con">REFERENCES</span> equipamento(id),
+  <span class="cm">-- equipamento planejado (pode mudar na execução)</span>
+  tempo_setup_min  <span class="typ">DECIMAL(8,2)</span>,
+  tempo_ciclo_min  <span class="typ">DECIMAL(8,4)</span>,
+  status           <span class="typ">VARCHAR(20)</span>  <span class="con">NOT NULL DEFAULT</span> <span class="str">'PENDENTE'</span>,
+  <span class="cm">-- PENDENTE | EM_EXECUCAO | CONCLUIDA | CANCELADA</span>
+  data_inicio      <span class="typ">TIMESTAMP</span>,
+  data_fim         <span class="typ">TIMESTAMP</span>
+);</pre>
+    </div>
+
+    <div class="table-card" style="grid-column: 1 / -1;">
+      <div class="table-card-header">
+        <span class="table-name">apontamento</span>
+        <span class="table-desc">coração do MES — registro real de execução</span>
+      </div>
+      <pre><span class="kw">CREATE TABLE</span> <span class="typ">apontamento</span> (
+  id               <span class="typ">INT</span>          <span class="con">PRIMARY KEY AUTOINCREMENT</span>,
+  id_op_operacao   <span class="typ">INT</span>          <span class="con">NOT NULL REFERENCES</span> op_operacao(id),
+  id_operador      <span class="typ">INT</span>          <span class="con">REFERENCES</span> operador(id),
+  id_equipamento   <span class="typ">INT</span>          <span class="con">REFERENCES</span> equipamento(id),
+  id_turno         <span class="typ">SMALLINT</span>     <span class="con">REFERENCES</span> turno(id),
+  data_apontamento <span class="typ">DATE</span>         <span class="con">NOT NULL</span>,
+  hora_inicio      <span class="typ">TIMESTAMP</span>    <span class="con">NOT NULL</span>,
+  hora_fim         <span class="typ">TIMESTAMP</span>,
+  qtde_produzida   <span class="typ">DECIMAL(12,4)</span> <span class="con">NOT NULL DEFAULT</span> <span class="str">0</span>,
+  qtde_refugo      <span class="typ">DECIMAL(12,4)</span> <span class="con">NOT NULL DEFAULT</span> <span class="str">0</span>,
+  qtde_retrabalho  <span class="typ">DECIMAL(12,4)</span> <span class="con">NOT NULL DEFAULT</span> <span class="str">0</span>,
+  id_tipo_defeito  <span class="typ">INT</span>          <span class="con">REFERENCES</span> tipo_defeito(id),
+  <span class="cm">-- tipo do defeito quando houver refugo</span>
+  resultado_qualidade <span class="typ">TEXT</span>,     <span class="cm">-- JSON com leituras dos parâmetros</span>
+  observacoes      <span class="typ">TEXT</span>,
+  criado_por       <span class="typ">INT</span>          <span class="con">REFERENCES</span> usuario(id),
+  criado_em        <span class="typ">TIMESTAMP</span>    <span class="con">NOT NULL DEFAULT</span> <span class="fn">NOW()</span>
+);</pre>
+    </div>
+
+    <div class="table-card">
+      <div class="table-card-header">
+        <span class="table-name">parada_producao</span>
+        <span class="table-desc">registro de paradas (base do OEE)</span>
+      </div>
+      <pre><span class="kw">CREATE TABLE</span> <span class="typ">parada_producao</span> (
+  id               <span class="typ">INT</span>          <span class="con">PRIMARY KEY AUTOINCREMENT</span>,
+  id_op_operacao   <span class="typ">INT</span>          <span class="con">NOT NULL REFERENCES</span> op_operacao(id),
+  id_equipamento   <span class="typ">INT</span>          <span class="con">REFERENCES</span> equipamento(id),
+  id_motivo_parada <span class="typ">INT</span>          <span class="con">NOT NULL REFERENCES</span> motivo_parada(id),
+  hora_inicio      <span class="typ">TIMESTAMP</span>    <span class="con">NOT NULL</span>,
+  hora_fim         <span class="typ">TIMESTAMP</span>,
+  duracao_min      <span class="typ">DECIMAL(8,2)</span>,  <span class="cm">-- calculado ao fechar</span>
+  observacoes      <span class="typ">TEXT</span>,
+  criado_por       <span class="typ">INT</span>          <span class="con">REFERENCES</span> usuario(id),
+  criado_em        <span class="typ">TIMESTAMP</span>    <span class="con">NOT NULL DEFAULT</span> <span class="fn">NOW()</span>
+);</pre>
+    </div>
+
+    <div class="table-card">
+      <div class="table-card-header">
+        <span class="table-name">estoque_producao</span>
+        <span class="table-desc">saldo do que foi produzido</span>
+      </div>
+      <pre><span class="kw">CREATE TABLE</span> <span class="typ">estoque_producao</span> (
+  id              <span class="typ">INT</span>          <span class="con">PRIMARY KEY AUTOINCREMENT</span>,
+  id_produto      <span class="typ">INT</span>          <span class="con">NOT NULL REFERENCES</span> produto(id),
+  id_op           <span class="typ">INT</span>          <span class="con">REFERENCES</span> ordem_producao(id),
+  <span class="cm">-- OP que gerou o saldo</span>
+  lote            <span class="typ">VARCHAR(40)</span>,
+  quantidade      <span class="typ">DECIMAL(12,4)</span> <span class="con">NOT NULL</span>,
+  tipo_movimento  <span class="typ">VARCHAR(20)</span>  <span class="con">NOT NULL</span>,
+  <span class="cm">-- ENTRADA | SAIDA | AJUSTE</span>
+  data_movimento  <span class="typ">TIMESTAMP</span>    <span class="con">NOT NULL DEFAULT</span> <span class="fn">NOW()</span>,
+  referencia_ov   <span class="typ">VARCHAR(30)</span>,  <span class="cm">-- nº OV na saída</span>
+  observacoes     <span class="typ">VARCHAR(200)</span>,
+  criado_por      <span class="typ">INT</span>          <span class="con">REFERENCES</span> usuario(id)
+);</pre>
+    </div>
+
+  </div>
+
+  <div class="note-box">
+    <span class="note-icon">⚠</span>
+    <span>A tabela <strong>apontamento</strong> armazena os resultados de qualidade em JSON (<code>resultado_qualidade</code>). Isso flexibiliza os parâmetros sem alterar o schema. Alternativamente, pode-se criar uma tabela <strong>apontamento_qualidade_leitura</strong> para leituras relacionais — recomendado se houver necessidade de queries de qualidade por parâmetro.</span>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     QUALIDADE — tabelas de suporte já em Config
+     CONFIG GERAL
+═══════════════════════════════════════════ -->
+<section id="qualidade">
+  <div class="section-header">
+    <div class="section-icon icon-amber">◎</div>
+    <h2>Domínio: Qualidade</h2>
+    <span class="cnt">1 tabela (parâmetros já em Estrutura)</span>
+  </div>
+
+  <div class="tables-grid">
+    <div class="table-card" style="grid-column: 1 / -1;">
+      <div class="table-card-header">
+        <span class="table-name">tipo_defeito</span>
+        <span class="table-desc">classificação de refugo e não-conformidade</span>
+      </div>
+      <pre><span class="kw">CREATE TABLE</span> <span class="typ">tipo_defeito</span> (
+  id              <span class="typ">SMALLINT</span>     <span class="con">PRIMARY KEY AUTOINCREMENT</span>,
+  codigo          <span class="typ">VARCHAR(20)</span>  <span class="con">NOT NULL UNIQUE</span>,
+  descricao       <span class="typ">VARCHAR(150)</span> <span class="con">NOT NULL</span>,
+  classificacao   <span class="typ">VARCHAR(20)</span>  <span class="con">NOT NULL</span>,
+  <span class="cm">-- REFUGO | RETRABALHO | DEVOLUCAO | OUTRO</span>
+  ativo           <span class="typ">BOOLEAN</span>      <span class="con">NOT NULL DEFAULT</span> <span class="str">TRUE</span>
+);</pre>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     CONFIG GERAL
+═══════════════════════════════════════════ -->
+<section id="config">
+  <div class="section-header">
+    <div class="section-icon icon-blue">⚙</div>
+    <h2>Domínio: Configuração Geral</h2>
+    <span class="cnt">3 tabelas</span>
+  </div>
+
+  <div class="tables-grid">
+
+    <div class="table-card">
+      <div class="table-card-header">
+        <span class="table-name">usuario</span>
+        <span class="table-desc">autenticação via login de rede</span>
+      </div>
+      <pre><span class="kw">CREATE TABLE</span> <span class="typ">usuario</span> (
+  id              <span class="typ">INT</span>          <span class="con">PRIMARY KEY AUTOINCREMENT</span>,
+  login_rede      <span class="typ">VARCHAR(60)</span>  <span class="con">NOT NULL UNIQUE</span>,
+  <span class="cm">-- domínio\usuário ou email corporativo</span>
+  nome_completo   <span class="typ">VARCHAR(150)</span> <span class="con">NOT NULL</span>,
+  email           <span class="typ">VARCHAR(150)</span>,
+  perfil          <span class="typ">VARCHAR(30)</span>  <span class="con">NOT NULL DEFAULT</span> <span class="str">'OPERADOR'</span>,
+  <span class="cm">-- ADMIN | SUPERVISOR | OPERADOR | VISUALIZADOR</span>
+  ativo           <span class="typ">BOOLEAN</span>      <span class="con">NOT NULL DEFAULT</span> <span class="str">TRUE</span>,
+  ultimo_acesso   <span class="typ">TIMESTAMP</span>,
+  criado_em       <span class="typ">TIMESTAMP</span>    <span class="con">NOT NULL DEFAULT</span> <span class="fn">NOW()</span>
+);</pre>
+    </div>
+
+    <div class="table-card">
+      <div class="table-card-header">
+        <span class="table-name">motivo_parada</span>
+        <span class="table-desc">classificação OEE das paradas</span>
+      </div>
+      <pre><span class="kw">CREATE TABLE</span> <span class="typ">motivo_parada</span> (
+  id              <span class="typ">SMALLINT</span>     <span class="con">PRIMARY KEY AUTOINCREMENT</span>,
+  codigo          <span class="typ">VARCHAR(20)</span>  <span class="con">NOT NULL UNIQUE</span>,
+  descricao       <span class="typ">VARCHAR(150)</span> <span class="con">NOT NULL</span>,
+  categoria_oee   <span class="typ">VARCHAR(20)</span>  <span class="con">NOT NULL</span>,
+  <span class="cm">-- DISPONIBILIDADE | DESEMPENHO | QUALIDADE | PLANEJADA</span>
+  impacta_oee     <span class="typ">BOOLEAN</span>      <span class="con">NOT NULL DEFAULT</span> <span class="str">TRUE</span>,
+  <span class="cm">-- FALSE para paradas planejadas (refeição, reunião)</span>
+  ativo           <span class="typ">BOOLEAN</span>      <span class="con">NOT NULL DEFAULT</span> <span class="str">TRUE</span>
+);</pre>
+    </div>
+
+    <div class="table-card" style="grid-column: 1 / -1;">
+      <div class="table-card-header">
+        <span class="table-name">calendario_producao</span>
+        <span class="table-desc">paradas planejadas e feriados</span>
+      </div>
+      <pre><span class="kw">CREATE TABLE</span> <span class="typ">calendario_producao</span> (
+  id              <span class="typ">INT</span>          <span class="con">PRIMARY KEY AUTOINCREMENT</span>,
+  data            <span class="typ">DATE</span>         <span class="con">NOT NULL</span>,
+  tipo            <span class="typ">VARCHAR(20)</span>  <span class="con">NOT NULL</span>,
+  <span class="cm">-- FERIADO | MANUTENCAO | PARADA_PROGRAMADA | DIA_UTIL_ESPECIAL</span>
+  descricao       <span class="typ">VARCHAR(150)</span> <span class="con">NOT NULL</span>,
+  id_equipamento  <span class="typ">INT</span>          <span class="con">REFERENCES</span> equipamento(id),
+  <span class="cm">-- NULL = afeta toda a planta</span>
+  hora_inicio     <span class="typ">TIME</span>,         <span class="cm">-- NULL = dia inteiro</span>
+  hora_fim        <span class="typ">TIME</span>,
+  criado_por      <span class="typ">INT</span>          <span class="con">REFERENCES</span> usuario(id),
+  criado_em       <span class="typ">TIMESTAMP</span>    <span class="con">NOT NULL DEFAULT</span> <span class="fn">NOW()</span>
+);</pre>
+    </div>
+
+  </div>
+
+  <div class="note-box info">
+    <span class="note-icon">ℹ</span>
+    <span>O perfil <strong>ADMIN</strong> gerencia todos os cadastros. <strong>SUPERVISOR</strong> libera e encerra OPs. <strong>OPERADOR</strong> realiza apontamentos. <strong>VISUALIZADOR</strong> apenas lê relatórios. A autenticação é delegada ao login de rede — o sistema confia no usuário já autenticado pelo domínio/AD.</span>
+  </div>
+
+  <!-- Relacionamentos -->
+  <div class="rel-list" style="margin-top: 32px;">
+    <h3>// resumo dos relacionamentos principais</h3>
+
+    <div class="rel-item">
+      <span class="rel-from">ordem_venda</span>
+      <span class="rel-arrow">1 →  N</span>
+      <span class="rel-to">ordem_producao</span>
+      <span class="rel-note">uma OV pode gerar múltiplas OPs</span>
+    </div>
+    <div class="rel-item">
+      <span class="rel-from">ordem_producao</span>
+      <span class="rel-arrow">1 →  N</span>
+      <span class="rel-to">op_operacao</span>
+      <span class="rel-note">snapshot do roteiro no momento da criação</span>
+    </div>
+    <div class="rel-item">
+      <span class="rel-from">op_operacao</span>
+      <span class="rel-arrow">1 →  N</span>
+      <span class="rel-to">apontamento</span>
+      <span class="rel-note">múltiplos apontamentos por operação (turnos)</span>
+    </div>
+    <div class="rel-item">
+      <span class="rel-from">op_operacao</span>
+      <span class="rel-arrow">1 →  N</span>
+      <span class="rel-to">parada_producao</span>
+      <span class="rel-note">paradas vinculadas à operação em execução</span>
+    </div>
+    <div class="rel-item">
+      <span class="rel-from">roteiro_producao</span>
+      <span class="rel-arrow">1 →  N</span>
+      <span class="rel-to">operacao_roteiro</span>
+      <span class="rel-note">sequência de operações do processo</span>
+    </div>
+    <div class="rel-item">
+      <span class="rel-from">produto</span>
+      <span class="rel-arrow">1 →  N</span>
+      <span class="rel-to">roteiro_producao</span>
+      <span class="rel-note">um produto pode ter múltiplas versões de roteiro</span>
+    </div>
+    <div class="rel-item">
+      <span class="rel-from">produto</span>
+      <span class="rel-arrow">1 →  N</span>
+      <span class="rel-to">lista_materiais</span>
+      <span class="rel-note">BOM versionada por produto</span>
+    </div>
+    <div class="rel-item">
+      <span class="rel-from">lista_materiais</span>
+      <span class="rel-arrow">1 →  N</span>
+      <span class="rel-to">lista_materiais_item</span>
+      <span class="rel-note">componentes/insumos da BOM</span>
+    </div>
+    <div class="rel-item">
+      <span class="rel-from">apontamento</span>
+      <span class="rel-arrow">N →  1</span>
+      <span class="rel-to">estoque_producao</span>
+      <span class="rel-note">apontamento gera entrada no estoque (regra de negócio)</span>
+    </div>
+    <div class="rel-item">
+      <span class="rel-from">operacao_roteiro</span>
+      <span class="rel-arrow">1 →  N</span>
+      <span class="rel-to">parametro_qualidade</span>
+      <span class="rel-note">specs de qualidade por operação do processo</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     REGRAS DE NEGÓCIO
+═══════════════════════════════════════════ -->
+<div class="rn-divider">Regras de negócio</div>
+
+<!-- ── RN 1: EXPLOSÃO OV → OP (SIDERURGIA) ── -->
+<section id="rn-explosao" class="rn-section">
+  <div class="rn-header">
+    <div class="section-icon icon-teal">①</div>
+    <span class="rn-title">Explosão de OV em Ordens de Produção — Siderurgia</span>
+    <span class="rn-badge success">RN-01</span>
+    <span class="rn-sub">fragmentação por política de lote + campaign de OVs</span>
+  </div>
+
+  <!-- Visão geral do algoritmo -->
+  <div class="rule-grid" style="margin-bottom:14px">
+    <div class="rule-card">
+      <div class="rule-card-head"><span class="rule-card-title">Conceito central: janela de lote</span></div>
+      <div class="rule-card-body">
+        <p>Cada liga de aço define uma <strong>janela metalurgicamente válida</strong> de corrida: <code>lote_minimo_kg</code> a <code>lote_maximo_kg</code>, com tamanho ideal em <code>lote_padrao_kg</code>. A explosão deve sempre gerar OPs dentro dessa janela.</p>
+        <p>Uma OV de <strong>200 t</strong> de SAE1020 com lote máx = 70 t e lote mín = 10 t não pode virar uma única OP de 200 t — isso viola a capacidade física do forno. O algoritmo a fragmenta automaticamente.</p>
+        <p>Se <code>lote_multiplo_kg > 0</code>, cada OP deve ter quantidade que seja múltiplo desse valor. Ex: múltiplo de 5 t → lotes válidos são 10, 15, 20... 65, 70 t.</p>
+      </div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-card-head"><span class="rule-card-title">Conceito central: campaign</span></div>
+      <div class="rule-card-body">
+        <p>Quando <code>produto.permite_campaign = TRUE</code>, a explosão não olha para a OV isolada. Ela primeiro <strong>agrega todas as OVs abertas da mesma liga</strong> (mesma família, mesmo produto) e tenta preencher corridas completas antes de criar OPs individuais.</p>
+        <p>Exemplo: três OVs de SAE1020 pendentes com 25 t, 30 t e 20 t totalizando 75 t. Com lote padrão de 70 t, o algoritmo gera <strong>1 OP de 70 t</strong> (campaign dos três pedidos) + <strong>1 OP de 5 t</strong> para o resíduo — em vez de três OPs separadas de 25, 30 e 20 t.</p>
+        <p>A OP de campaign herda a data de entrega mais próxima entre as OVs agrupadas.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fluxo visual do algoritmo -->
+  <div class="table-card" style="margin-bottom:14px">
+    <div class="table-card-header">
+      <span class="table-name">fluxo do algoritmo de explosão</span>
+      <span class="table-desc">8 etapas sequenciais</span>
+    </div>
+    <div style="padding:20px; display:grid; grid-template-columns: repeat(4,1fr); gap:10px;">
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:12px;text-align:center;">
+        <div style="font-family:var(--mono);font-size:10px;color:var(--accent2);margin-bottom:6px;">ETAPA 1</div>
+        <div style="font-size:11px;color:var(--label);">Validar pré-condições da OV e do produto</div>
+      </div>
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:12px;text-align:center;">
+        <div style="font-family:var(--mono);font-size:10px;color:var(--accent2);margin-bottom:6px;">ETAPA 2</div>
+        <div style="font-size:11px;color:var(--label);">Campaign? Agregar OVs pendentes da mesma liga</div>
+      </div>
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:12px;text-align:center;">
+        <div style="font-family:var(--mono);font-size:10px;color:var(--accent2);margin-bottom:6px;">ETAPA 3</div>
+        <div style="font-size:11px;color:var(--label);">Calcular lotes: fragmentar qtde total pela política</div>
+      </div>
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:12px;text-align:center;">
+        <div style="font-family:var(--mono);font-size:10px;color:var(--accent2);margin-bottom:6px;">ETAPA 4</div>
+        <div style="font-size:11px;color:var(--label);">Tratar resíduo conforme politica_residuo</div>
+      </div>
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:12px;text-align:center;">
+        <div style="font-family:var(--mono);font-size:10px;color:var(--accent2);margin-bottom:6px;">ETAPA 5</div>
+        <div style="font-size:11px;color:var(--label);">Validar regras de produto_regra (EXPLOSAO)</div>
+      </div>
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:12px;text-align:center;">
+        <div style="font-family:var(--mono);font-size:10px;color:var(--accent2);margin-bottom:6px;">ETAPA 6</div>
+        <div style="font-size:11px;color:var(--label);">Gerar OPs com snapshot do roteiro vigente</div>
+      </div>
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:12px;text-align:center;">
+        <div style="font-family:var(--mono);font-size:10px;color:var(--accent2);margin-bottom:6px;">ETAPA 7</div>
+        <div style="font-size:11px;color:var(--label);">Vincular OVs às OPs geradas (rastreabilidade)</div>
+      </div>
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:12px;text-align:center;">
+        <div style="font-family:var(--mono);font-size:10px;color:var(--accent2);margin-bottom:6px;">ETAPA 8</div>
+        <div style="font-size:11px;color:var(--label);">Commit atômico — tudo ou nada</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pseudocódigo completo -->
+  <div class="rule-card" style="margin-bottom:14px">
+    <div class="rule-card-head"><span class="rule-card-title">procedure explodir_ov — pseudocódigo completo</span></div>
+    <div class="rule-card-body" style="padding:14px">
+      <div class="pseudo"><span class="pk">PROCEDURE</span> <span class="pp">explodir_ov</span>(p_id_ov INT, p_usuario INT, p_modo VARCHAR)
+<span class="pc">-- p_modo: 'SIMPLES' (só esta OV) | 'CAMPAIGN' (agrega OVs da liga)</span>
+<span class="pk">BEGIN TRANSACTION</span>
+
+  ov      = <span class="pk">SELECT</span> * <span class="pk">FROM</span> ordem_venda     <span class="pk">WHERE</span> id = p_id_ov
+  produto = <span class="pk">SELECT</span> * <span class="pk">FROM</span> produto          <span class="pk">WHERE</span> id = ov.id_produto
+  familia = <span class="pk">SELECT</span> * <span class="pk">FROM</span> familia_liga     <span class="pk">WHERE</span> id = produto.id_familia_liga
+  roteiro = <span class="pk">SELECT</span> * <span class="pk">FROM</span> roteiro_producao <span class="pk">WHERE</span> id_produto = produto.id <span class="pk">AND</span> vigente = <span class="pv">TRUE</span>
+
+  <span class="pc">──── ETAPA 1: Pré-condições ──────────────────────────────────────────</span>
+  <span class="pk">IF</span> ov.status != <span class="pv">'ABERTA'</span>           <span class="pk">THEN</span> <span class="pe">RAISE ERROR</span> <span class="pv">'OV não está ABERTA'</span>
+  <span class="pk">IF</span> roteiro IS NULL                 <span class="pk">THEN</span> <span class="pe">RAISE ERROR</span> <span class="pv">'Produto sem roteiro vigente'</span>
+  <span class="pk">IF</span> produto.lote_minimo_kg <= <span class="pv">0</span>     <span class="pk">THEN</span> <span class="pe">RAISE ERROR</span> <span class="pv">'Política de lote não configurada'</span>
+  <span class="pk">IF</span> ov.quantidade_kg < produto.lote_minimo_kg <span class="pk">THEN</span>
+    <span class="pe">RAISE ERROR</span> <span class="pv">'OV abaixo do lote mínimo de </span><span class="pv">{produto.lote_minimo_kg} kg'</span>
+
+  <span class="pc">──── ETAPA 2: Campaign — agregar OVs da mesma liga ──────────────────</span>
+  <span class="pk">IF</span> p_modo = <span class="pv">'CAMPAIGN'</span> <span class="pk">AND</span> produto.permite_campaign = <span class="pv">TRUE</span> <span class="pk">THEN</span>
+
+    ovs_campaign = <span class="pk">SELECT</span> id, quantidade_kg, data_entrega
+                   <span class="pk">FROM</span>  ordem_venda
+                   <span class="pk">WHERE</span> id_produto = produto.id
+                     <span class="pk">AND</span> status = <span class="pv">'ABERTA'</span>
+                     <span class="pk">AND</span> id NOT IN (ordens_ja_com_op)
+                   <span class="pk">ORDER BY</span> data_entrega <span class="pk">ASC</span>
+
+    qtde_total_kg   = <span class="pk">SUM</span>(ovs_campaign.quantidade_kg)
+    data_entrega_op = <span class="pk">MIN</span>(ovs_campaign.data_entrega)  <span class="pc">-- mais urgente define prazo</span>
+
+  <span class="pk">ELSE</span>
+    ovs_campaign    = [ov]
+    qtde_total_kg   = ov.quantidade_kg
+    data_entrega_op = ov.data_entrega
+  <span class="pk">END IF</span>
+
+  <span class="pc">──── ETAPA 3: Calcular fragmentação em lotes ─────────────────────────</span>
+  lotes = <span class="pp">calcular_lotes</span>(qtde_total_kg, produto)
+  <span class="pc">-- ver função abaixo</span>
+
+  <span class="pc">──── ETAPA 4: Tratar resíduo ─────────────────────────────────────────</span>
+  residuo_kg = qtde_total_kg - <span class="pk">SUM</span>(lotes)
+
+  <span class="pk">IF</span> residuo_kg > <span class="pv">0</span> <span class="pk">THEN</span>
+    <span class="pk">SWITCH</span> produto.politica_residuo
+      <span class="pk">CASE</span> <span class="pv">'NOVA_OP'</span>:
+        <span class="pk">IF</span> residuo_kg >= produto.lote_minimo_kg <span class="pk">THEN</span>
+          lotes.<span class="pp">append</span>(residuo_kg)         <span class="pc">-- gera OP extra com o resíduo</span>
+        <span class="pk">ELSE</span>
+          <span class="pe">RAISE WARNING</span> <span class="pv">'Resíduo {residuo_kg} kg abaixo do mínimo — será absorvido'</span>
+          lotes[<span class="pv">-1</span>] += residuo_kg          <span class="pc">-- absorve na última OP</span>
+        <span class="pk">END IF</span>
+      <span class="pk">CASE</span> <span class="pv">'ABSORVER'</span>:
+        incremento = residuo_kg / <span class="pk">COUNT</span>(lotes)
+        lotes = lotes.<span class="pp">map</span>(l => l + incremento) <span class="pc">-- distribui igualmente</span>
+      <span class="pk">CASE</span> <span class="pv">'REJEITAR'</span>:
+        <span class="pe">RAISE ERROR</span> <span class="pv">'Quantidade {qtde_total_kg} kg não resulta em lotes exatos'</span>
+    <span class="pk">END SWITCH</span>
+  <span class="pk">END IF</span>
+
+  <span class="pc">──── ETAPA 5: Validar produto_regra (aplicar_em = EXPLOSAO) ─────────</span>
+  regras = <span class="pk">SELECT</span> * <span class="pk">FROM</span> produto_regra
+           <span class="pk">WHERE</span> id_produto = produto.id
+             <span class="pk">AND</span> ativo = <span class="pv">TRUE</span>
+             <span class="pk">AND</span> aplicar_em <span class="pk">IN</span> (<span class="pv">'EXPLOSAO'</span>, <span class="pv">'AMBOS'</span>)
+
+  <span class="pk">FOR EACH</span> regra <span class="pk">IN</span> regras <span class="pk">DO</span>
+    violacao = <span class="pp">avaliar_regra</span>(regra, lotes, produto)
+    <span class="pk">IF</span> violacao <span class="pk">AND</span> regra.acao_violacao = <span class="pv">'BLOQUEAR'</span> <span class="pk">THEN</span>
+      <span class="pe">RAISE ERROR</span> regra.mensagem
+    <span class="pk">IF</span> violacao <span class="pk">AND</span> regra.acao_violacao = <span class="pv">'ALERTAR'</span> <span class="pk">THEN</span>
+      alertas.<span class="pp">append</span>(regra.mensagem)     <span class="pc">-- coletados e exibidos ao final</span>
+  <span class="pk">END FOR</span>
+
+  <span class="pc">──── ETAPA 6: Gerar OPs ─────────────────────────────────────────────</span>
+  ops_geradas = []
+  <span class="pk">FOR EACH</span> qtde_lote <span class="pk">IN</span> lotes <span class="pk">DO</span>
+    numero_op = <span class="pp">gerar_numero_op</span>()     <span class="pc">-- ex: OP-20260115-0042</span>
+
+    nova_op = <span class="pk">INSERT INTO</span> ordem_producao (
+      numero, id_produto, id_roteiro, id_lista_mat,
+      quantidade, data_prevista, status, prioridade,
+      is_campaign, criado_por)
+    <span class="pk">VALUES</span> (
+      numero_op, produto.id, roteiro.id, bom_vigente.id,
+      qtde_lote, data_entrega_op, <span class="pv">'PLANEJADA'</span>, <span class="pv">5</span>,
+      (p_modo = <span class="pv">'CAMPAIGN'</span>), p_usuario)
+
+    <span class="pc">-- Snapshot das operações do roteiro</span>
+    <span class="pk">INSERT INTO</span> op_operacao (id_op, id_operacao_rot, sequencia,
+      descricao, id_equipamento, tempo_setup_min, tempo_ciclo_min, status)
+    <span class="pk">SELECT</span> nova_op.id, op.id, op.sequencia, op.descricao,
+           <span class="pp">equip_padrao_para_tipo</span>(op.id_tipo_equip),
+           op.tempo_setup_min, op.tempo_ciclo_min, <span class="pv">'PENDENTE'</span>
+    <span class="pk">FROM</span>  operacao_roteiro op <span class="pk">WHERE</span> op.id_roteiro = roteiro.id
+    <span class="pk">ORDER BY</span> op.sequencia
+
+    ops_geradas.<span class="pp">append</span>(nova_op.id)
+  <span class="pk">END FOR</span>
+
+  <span class="pc">──── ETAPA 7: Vincular OVs às OPs (rastreabilidade campaign) ────────</span>
+  <span class="pk">FOR EACH</span> ov_item <span class="pk">IN</span> ovs_campaign <span class="pk">DO</span>
+    <span class="pk">INSERT INTO</span> op_ordem_venda_link (id_op, id_ov, quantidade_alocada_kg)
+    <span class="pc">-- tabela de junção: uma OP campaign pode atender N OVs</span>
+    <span class="pk">VALUES</span> (<span class="pp">alocar_proporcional</span>(ops_geradas, ov_item))
+    <span class="pk">UPDATE</span> ordem_venda <span class="pk">SET</span> status = <span class="pv">'EM_PRODUCAO'</span> <span class="pk">WHERE</span> id = ov_item.id
+  <span class="pk">END FOR</span>
+
+<span class="pk">COMMIT</span>
+<span class="ps">-- Retorna: { ops: ops_geradas, alertas: alertas, campaign: ovs_campaign }</span></div>
+    </div>
+  </div>
+
+  <!-- Função calcular_lotes -->
+  <div class="rule-grid" style="margin-bottom:14px">
+    <div class="rule-card">
+      <div class="rule-card-head"><span class="rule-card-title">function calcular_lotes</span></div>
+      <div class="rule-card-body">
+        <div class="pseudo"><span class="pk">FUNCTION</span> <span class="pp">calcular_lotes</span>(qtde_kg, produto) <span class="pk">RETURNS</span> LIST
+  lotes = []
+  restante = qtde_kg
+
+  <span class="pk">WHILE</span> restante > <span class="pv">0</span> <span class="pk">DO</span>
+    <span class="pk">IF</span> restante >= produto.lote_padrao_kg <span class="pk">THEN</span>
+      lote = produto.lote_padrao_kg   <span class="pc">-- usa lote padrão</span>
+    <span class="pk">ELSE IF</span> restante >= produto.lote_minimo_kg <span class="pk">THEN</span>
+      lote = restante                 <span class="pc">-- usa o que sobrou</span>
+    <span class="pk">ELSE</span>
+      <span class="pk">BREAK</span>  <span class="pc">-- resíduo < mínimo → trata na etapa 4</span>
+    <span class="pk">END IF</span>
+
+    <span class="pc">-- Ajusta para múltiplo se configurado</span>
+    <span class="pk">IF</span> produto.lote_multiplo_kg > <span class="pv">0</span> <span class="pk">THEN</span>
+      lote = <span class="pp">arredondar_multiplo</span>(lote, produto.lote_multiplo_kg)
+      <span class="pc">-- arredonda para baixo: 67t com múltiplo 5 → 65t</span>
+      <span class="pk">IF</span> lote < produto.lote_minimo_kg <span class="pk">THEN</span>
+        lote += produto.lote_multiplo_kg  <span class="pc">-- sobe para o próximo</span>
+    <span class="pk">END IF</span>
+
+    lotes.<span class="pp">append</span>(lote)
+    restante -= lote
+  <span class="pk">END WHILE</span>
+
+  <span class="pk">RETURN</span> lotes, restante  <span class="pc">-- restante = resíduo</span></div>
+      </div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-card-head"><span class="rule-card-title">exemplos numéricos</span></div>
+      <div class="rule-card-body">
+        <div class="pseudo"><span class="pc">─── SAE1020: min=10t, max=70t, padrão=65t, múltiplo=5t ───</span>
+
+OV 200 t  →  lotes: [65, 65, 65]  resíduo: 5t
+  residuo (5t) >= min (10t)? NÃO
+  politica_residuo = NOVA_OP → absorve na última
+  resultado: [65, 65, 70]  ✓ todas dentro da janela
+
+OV 85 t   →  lotes: [65]  resíduo: 20t
+  resíduo (20t) >= min (10t)? SIM
+  resultado: [65, 20]  ✓
+
+OV 7 t    →  7t < lote_mínimo (10t)
+  RAISE ERROR na etapa 1 antes de fragmentar
+
+<span class="pc">─── Campaign: 3 OVs de SAE1020 (25t + 30t + 20t = 75t) ───</span>
+
+qtde_total = 75t
+lotes: [65t]  resíduo: 10t
+  resíduo (10t) = min (10t) → NOVA_OP
+resultado: [65t, 10t]  ← 2 OPs para 3 OVs  ✓
+data_entrega_op = MIN(datas das 3 OVs)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabela de vínculo campaign -->
+  <div class="table-card" style="margin-bottom:14px">
+    <div class="table-card-header">
+      <span class="table-name">op_ordem_venda_link</span>
+      <span class="table-desc">vínculo N:N entre OP (campaign) e OVs atendidas</span>
+    </div>
+    <pre><span class="kw">CREATE TABLE</span> <span class="typ">op_ordem_venda_link</span> (
+  id                    <span class="typ">INT</span>           <span class="con">PRIMARY KEY AUTOINCREMENT</span>,
+  id_op                 <span class="typ">INT</span>           <span class="con">NOT NULL REFERENCES</span> ordem_producao(id),
+  id_ov                 <span class="typ">INT</span>           <span class="con">NOT NULL REFERENCES</span> ordem_venda(id),
+  quantidade_alocada_kg <span class="typ">DECIMAL(12,3)</span> <span class="con">NOT NULL</span>,
+  <span class="cm">-- quanto da OV foi alocado nesta OP específica</span>
+  <span class="cm">-- soma dos links de uma OV = quantidade total da OV</span>
+  <span class="con">UNIQUE</span>(id_op, id_ov)
+);</pre>
+  </div>
+
+  <!-- Campo is_campaign em ordem_producao -->
+  <div class="note-box info" style="margin-bottom:14px">
+    <span class="note-icon">ℹ</span>
+    <span>Adicionar campo <code>is_campaign BOOLEAN DEFAULT FALSE</code> e <code>campaign_id INT</code> em <code>ordem_producao</code>. O <code>campaign_id</code> agrupa todas as OPs geradas na mesma explosão de campaign — útil para cancelar ou visualizar o grupo todo de uma vez.</span>
+  </div>
+
+  <!-- Sequenciamento por família -->
+  <div class="rule-card">
+    <div class="rule-card-head"><span class="rule-card-title">regra de sequenciamento por família de liga</span></div>
+    <div class="rule-card-body" style="padding:14px">
+      <p style="font-size:12px;color:var(--label);margin-bottom:12px">O sequenciador usa a tabela <code>familia_liga_compatibilidade</code> para calcular o custo real de cada transição. O objetivo é minimizar o setup total da fila — na prática, isso significa agrupar corridas da mesma família e ordenar trocas pelo menor custo de transição.</p>
+      <div class="pseudo"><span class="pk">FUNCTION</span> <span class="pp">calcular_custo_sequencia</span>(fila_ops[]) <span class="pk">RETURNS</span> DECIMAL
+<span class="pc">-- Soma o setup de cada transição na fila proposta</span>
+  custo_total = <span class="pv">0</span>
+  <span class="pk">FOR</span> i = <span class="pv">1</span> <span class="pk">TO</span> fila_ops.length - <span class="pv">1</span> <span class="pk">DO</span>
+    fam_de   = fila_ops[i].id_familia_liga
+    fam_para = fila_ops[i+<span class="pv">1</span>].id_familia_liga
+    <span class="pk">IF</span> fam_de != fam_para <span class="pk">THEN</span>
+      compat = <span class="pk">SELECT</span> setup_min, permitido
+               <span class="pk">FROM</span>  familia_liga_compatibilidade
+               <span class="pk">WHERE</span> id_familia_de = fam_de <span class="pk">AND</span> id_familia_para = fam_para
+      <span class="pk">IF</span> compat.permitido = <span class="pv">FALSE</span> <span class="pk">THEN</span>
+        <span class="pk">RETURN</span> INFINITY  <span class="pc">-- transição proibida</span>
+      custo_total += compat.setup_min
+  <span class="pk">END FOR</span>
+  <span class="pk">RETURN</span> custo_total
+
+<span class="pc">-- O sequenciador compara sequências alternativas e escolhe
+-- a de menor custo. Para o POC, uma heurística gulosa
+-- (nearest-neighbor por família) já produz bons resultados
+-- sem precisar de otimização combinatória complexa:</span>
+
+<span class="pk">FUNCTION</span> <span class="pp">sequenciar_por_familia</span>(fila_ops[])
+  ordenada = []
+  atual_familia = fila_ops[<span class="pv">0</span>].id_familia_liga
+  <span class="pk">WHILE</span> fila_ops.length > <span class="pv">0</span> <span class="pk">DO</span>
+    <span class="pc">-- Primeiro: OPs da mesma família (custo 0)</span>
+    mesma_familia = fila_ops.<span class="pp">filter</span>(op => op.familia == atual_familia)
+    <span class="pk">IF</span> mesma_familia.length > <span class="pv">0</span> <span class="pk">THEN</span>
+      op = mesma_familia.<span class="pp">sort_by</span>(data_prevista).<span class="pp">first</span>()
+    <span class="pk">ELSE</span>
+      <span class="pc">-- Próxima família com menor custo de transição</span>
+      op = fila_ops.<span class="pp">min_by</span>(op => <span class="pp">setup_custo</span>(atual_familia, op.familia))
+    <span class="pk">END IF</span>
+    ordenada.<span class="pp">append</span>(op)
+    atual_familia = op.id_familia_liga
+    fila_ops.<span class="pp">remove</span>(op)
+  <span class="pk">END WHILE</span>
+  <span class="pk">RETURN</span> ordenada</div>
+    </div>
+  </div>
+
+  <div class="note-box warn" style="margin-top:14px">
+    <span class="note-icon">⚠</span>
+    <span><strong>Transição proibida:</strong> quando <code>familia_liga_compatibilidade.permitido = FALSE</code>, o sistema bloqueia qualquer sequência que coloque as duas famílias adjacentes. O sequenciador deve tratar esse caso como um muro — a fila precisa de outra OP intermediária (ou uma parada de manutenção) entre as duas famílias incompatíveis.</span>
+  </div>
+</section>
+
+  <div class="rule-grid" style="margin-bottom:14px">
+    <div class="rule-card">
+      <div class="rule-card-head"><span class="rule-card-title">Pré-condições obrigatórias</span></div>
+      <div class="rule-card-body">
+        <p>A OV deve estar no status <code>ABERTA</code>. OVs <code>CANCELADAS</code> ou <code>CONCLUÍDAS</code> bloqueiam a explosão.</p>
+        <p>O produto vinculado deve ter exatamente <strong>um roteiro vigente</strong> (<code>vigente = TRUE</code>). Se houver zero ou mais de um, o sistema rejeita com erro específico.</p>
+        <p>O produto deve ter uma BOM vigente. BOM opcional — se ausente, a OP é criada sem vínculo de materiais, mas com alerta visual.</p>
+        <p>Todos os <code>tipo_equipamento</code> referenciados nas operações do roteiro devem ter ao menos um equipamento ativo cadastrado.</p>
+      </div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-card-head"><span class="rule-card-title">O que é gerado</span></div>
+      <div class="rule-card-body">
+        <p>Uma <strong>única OP</strong> por item da OV (1 produto = 1 OP). Se a OV tiver múltiplos produtos, gera múltiplas OPs em uma única operação atômica — ou nenhuma (transação com rollback total em caso de falha).</p>
+        <p>As operações do roteiro são <strong>copiadas como snapshot</strong> em <code>op_operacao</code>. Alterações futuras no roteiro não afetam OPs já existentes.</p>
+        <p>A BOM vigente é vinculada por referência (<code>id_lista_mat</code>). Os itens de consumo são consultados em tempo de execução, não copiados.</p>
+        <p><code>data_prevista</code> da OP herda <code>data_entrega</code> da OV. Pode ser editada até a OP ser liberada.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="pseudo"><span class="pk">PROCEDURE</span> <span class="pp">explodir_ov</span>(p_id_ov INT, p_usuario INT)
+<span class="pc">-- Executa dentro de uma transação única</span>
+<span class="pk">BEGIN TRANSACTION</span>
+
+  <span class="pc">-- 1. Valida status da OV</span>
+  <span class="pk">IF</span> ov.status != <span class="pv">'ABERTA'</span> <span class="pk">THEN</span>
+    <span class="pe">RAISE ERROR</span> <span class="pv">'OV não está em status ABERTA'</span>
+
+  <span class="pc">-- 2. Para cada produto da OV (aqui OV tem 1 produto; adaptar se houver itens)</span>
+  <span class="pk">FOR EACH</span> item <span class="pk">IN</span> ov.itens <span class="pk">DO</span>
+
+    <span class="pc">-- 3. Busca roteiro vigente</span>
+    roteiro = <span class="pk">SELECT</span> * <span class="pk">FROM</span> roteiro_producao
+              <span class="pk">WHERE</span> id_produto = item.id_produto <span class="pk">AND</span> vigente = <span class="pv">TRUE</span>
+    <span class="pk">IF</span> roteiro IS NULL <span class="pk">THEN</span>
+      <span class="pe">RAISE ERROR</span> <span class="pv">'Produto {X} sem roteiro vigente'</span>
+
+    <span class="pc">-- 4. Valida equipamentos das operações</span>
+    <span class="pk">IF EXISTS</span> operacao sem equipamento ativo do tipo requerido <span class="pk">THEN</span>
+      <span class="pe">RAISE WARNING</span> <span class="pv">'Operação {Y} sem equipamento disponível'</span>  <span class="pc">-- não bloqueia</span>
+
+    <span class="pc">-- 5. Gera número da OP (formato configurável: OP-YYYYMMDD-NNNN)</span>
+    numero_op = <span class="pp">gerar_numero_op</span>()
+
+    <span class="pc">-- 6. Insere OP</span>
+    <span class="pk">INSERT INTO</span> ordem_producao (numero, id_ordem_venda, id_produto,
+      id_roteiro, id_lista_mat, quantidade, data_prevista,
+      status, prioridade, criado_por)
+    <span class="pk">VALUES</span> (numero_op, p_id_ov, item.id_produto,
+      roteiro.id, bom_vigente.id, item.quantidade, ov.data_entrega,
+      <span class="pv">'PLANEJADA'</span>, <span class="pv">5</span>, p_usuario)
+
+    <span class="pc">-- 7. Copia operações do roteiro como snapshot</span>
+    <span class="pk">INSERT INTO</span> op_operacao (id_op, id_operacao_rot, sequencia,
+      descricao, id_equipamento, tempo_setup_min, tempo_ciclo_min, status)
+    <span class="pk">SELECT</span> nova_op.id, op.id, op.sequencia, op.descricao,
+      <span class="pp">equip_padrao_para_tipo</span>(op.id_tipo_equip),
+      op.tempo_setup_min, op.tempo_ciclo_min, <span class="pv">'PENDENTE'</span>
+    <span class="pk">FROM</span> operacao_roteiro op <span class="pk">WHERE</span> op.id_roteiro = roteiro.id
+    <span class="pk">ORDER BY</span> op.sequencia
+
+  <span class="pk">END FOR</span>
+
+  <span class="pc">-- 8. Atualiza status da OV</span>
+  <span class="pk">UPDATE</span> ordem_venda <span class="pk">SET</span> status = <span class="pv">'EM_PRODUCAO'</span> <span class="pk">WHERE</span> id = p_id_ov
+
+<span class="pk">COMMIT</span>
+<span class="ps">-- Retorna lista de OPs geradas</span></div>
+
+  <div class="note-box" style="margin-top:14px">
+    <span class="note-icon">ℹ</span>
+    <span><strong>OP avulsa</strong> — o sistema também permite criar uma OP diretamente, sem OV (produção para estoque, reposição interna). Neste caso <code>id_ordem_venda</code> fica <code>NULL</code> e o campo <code>observacoes</code> deve ser preenchido obrigatoriamente.</span>
+  </div>
+</section>
+
+<!-- ── RN 2: SEQUENCIAMENTO ── -->
+<section id="rn-sequencia" class="rn-section">
+  <div class="rn-header">
+    <div class="section-icon icon-blue">②</div>
+    <span class="rn-title">Sequenciamento da Fila de Produção</span>
+    <span class="rn-badge">RN-02</span>
+    <span class="rn-sub">critérios de ordenação das OPs liberadas</span>
+  </div>
+
+  <div class="rule-grid rule-grid-3" style="margin-bottom:14px">
+    <div class="rule-card">
+      <div class="rule-card-head"><span class="rule-card-title">Critério 1 — FIFO</span></div>
+      <div class="rule-card-body">
+        <p>Ordem crescente de <code>criado_em</code> da OP. A OP mais antiga entra primeiro. Critério padrão quando não há outra regra configurada.</p>
+        <div class="pseudo" style="margin-top:8px"><span class="pk">ORDER BY</span> op.criado_em <span class="pk">ASC</span></div>
+      </div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-card-head"><span class="rule-card-title">Critério 2 — Data de entrega</span></div>
+      <div class="rule-card-body">
+        <p>Ordem crescente de <code>data_prevista</code>. OPs com entrega mais próxima sobem na fila. Em caso de empate na data, desempata por <code>criado_em</code>.</p>
+        <div class="pseudo" style="margin-top:8px"><span class="pk">ORDER BY</span> op.data_prevista <span class="pk">ASC</span>,
+         op.criado_em <span class="pk">ASC</span></div>
+      </div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-card-head"><span class="rule-card-title">Critério 3 — Prioridade</span></div>
+      <div class="rule-card-body">
+        <p>Ordem crescente de <code>prioridade</code> (1 = urgente, 10 = baixa). Permite ao supervisor forçar uma OP à frente da fila sem alterar as datas. Em empate, desempata por data de entrega.</p>
+        <div class="pseudo" style="margin-top:8px"><span class="pk">ORDER BY</span> op.prioridade <span class="pk">ASC</span>,
+         op.data_prevista <span class="pk">ASC</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rule-grid" style="margin-bottom:14px">
+    <div class="rule-card">
+      <div class="rule-card-head"><span class="rule-card-title">Critério 4 — Por equipamento</span></div>
+      <div class="rule-card-body">
+        <p>A fila é filtrada e exibida por equipamento. Cada máquina vê apenas as OPs cujas operações pendentes requerem aquele tipo de equipamento. Isso permite que o operador da máquina A veja só o que é para ela, sem misturar filas.</p>
+        <div class="pseudo" style="margin-top:8px"><span class="pk">WHERE</span> op_op.id_equipamento = <span class="pv">:id_equip</span>
+  <span class="pk">AND</span> op_op.status = <span class="pv">'PENDENTE'</span>
+  <span class="pk">AND</span> op.status = <span class="pv">'LIBERADA'</span></div>
+      </div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-card-head"><span class="rule-card-title">Reagendamento manual</span></div>
+      <div class="rule-card-body">
+        <p>O supervisor pode alterar o campo <code>prioridade</code> de qualquer OP em status <code>PLANEJADA</code> ou <code>LIBERADA</code>. Isso é um override explícito — o sistema registra quem alterou e quando em log.</p>
+        <p>OPs em status <code>EM_PRODUCAO</code> não podem ser reagendadas — já estão sendo executadas.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="rule-card">
+    <div class="rule-card-head"><span class="rule-card-title">Bloqueio por parada planejada de equipamento</span></div>
+    <div class="rule-card-body" style="padding:14px">
+      <p style="margin-bottom:10px">Antes de exibir a fila, o sistema consulta <code>calendario_producao</code> para o dia corrente. OPs cujo equipamento esteja em manutenção ou parada programada são sinalizadas visualmente como bloqueadas, mas não removidas da fila — apenas reordenadas para o final ou marcadas com ícone de alerta.</p>
+      <div class="pseudo"><span class="pk">SELECT</span> op.*, cp.tipo <span class="pk">AS</span> bloqueio_calendario
+<span class="pk">FROM</span> op_operacao op_op
+<span class="pk">LEFT JOIN</span> calendario_producao cp
+  <span class="pk">ON</span> cp.id_equipamento = op_op.id_equipamento
+  <span class="pk">AND</span> cp.data = <span class="pp">CURRENT_DATE</span>()
+  <span class="pk">AND</span> cp.tipo <span class="pk">IN</span> (<span class="pv">'MANUTENCAO'</span>, <span class="pv">'PARADA_PROGRAMADA'</span>)</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── RN 3: CICLO DE VIDA OP ── -->
+<section id="rn-ciclo" class="rn-section">
+  <div class="rn-header">
+    <div class="section-icon icon-amber">③</div>
+    <span class="rn-title">Ciclo de Vida da Ordem de Produção</span>
+    <span class="rn-badge warn">RN-03</span>
+    <span class="rn-sub">transições de status e suas guardas</span>
+  </div>
+
+  <div class="state-flow" style="margin-bottom:14px">
+    <div class="state-box s-plan">PLANEJADA</div>
+    <span class="state-arrow">→</span>
+    <div class="state-box s-lib">LIBERADA</div>
+    <span class="state-arrow">→</span>
+    <div class="state-box s-exec">EM_PRODUCAO</div>
+    <span class="state-arrow">→</span>
+    <div class="state-box s-done">CONCLUÍDA</div>
+    <span style="margin:0 16px;color:var(--muted);font-size:13px">|</span>
+    <div class="state-box s-plan">PLANEJADA</div>
+    <span class="state-arrow">→</span>
+    <div class="state-box s-cancel">CANCELADA</div>
+    <span style="margin:0 4px;color:var(--muted)"> ou </span>
+    <div class="state-box s-lib">LIBERADA</div>
+    <span class="state-arrow">→</span>
+    <div class="state-box s-cancel">CANCELADA</div>
+  </div>
+
+  <div class="table-card" style="margin-bottom:14px">
+    <div class="table-card-header">
+      <span class="table-name">tabela de transições permitidas</span>
+    </div>
+    <table class="trans-table">
+      <thead>
+        <tr>
+          <th>De</th><th>Para</th><th>Condição / guarda</th><th>Quem pode</th><th>Bloqueado se</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="t-from">PLANEJADA</td><td class="t-to">LIBERADA</td>
+          <td class="t-cond">Roteiro vigente + ao menos 1 equip. ativo por operação</td>
+          <td>SUPERVISOR, ADMIN</td>
+          <td class="t-block">Roteiro inativo ou sem equipamento</td>
+        </tr>
+        <tr>
+          <td class="t-from">LIBERADA</td><td class="t-to">EM_PRODUCAO</td>
+          <td class="t-cond">Primeiro apontamento registrado (automático)</td>
+          <td>Sistema</td>
+          <td class="t-block">—</td>
+        </tr>
+        <tr>
+          <td class="t-from">EM_PRODUCAO</td><td class="t-to">CONCLUÍDA</td>
+          <td class="t-cond">qtde_apontada_total ≥ qtde_planejada OU encerramento manual</td>
+          <td>SUPERVISOR, ADMIN</td>
+          <td class="t-block">Operação ainda aberta (status EM_EXECUCAO)</td>
+        </tr>
+        <tr>
+          <td class="t-from">PLANEJADA</td><td class="t-to">CANCELADA</td>
+          <td class="t-cond">Nenhuma operação iniciada</td>
+          <td>SUPERVISOR, ADMIN</td>
+          <td class="t-block">—</td>
+        </tr>
+        <tr>
+          <td class="t-from">LIBERADA</td><td class="t-to">CANCELADA</td>
+          <td class="t-cond">Nenhuma operação iniciada</td>
+          <td>SUPERVISOR, ADMIN</td>
+          <td class="t-block">—</td>
+        </tr>
+        <tr>
+          <td class="t-from">EM_PRODUCAO</td><td class="t-to">CANCELADA</td>
+          <td class="t-cond" style="color:var(--danger)">PROIBIDO</td>
+          <td>—</td>
+          <td class="t-block">OP já iniciada não pode ser cancelada</td>
+        </tr>
+        <tr>
+          <td class="t-from">CONCLUÍDA</td><td class="t-to">qualquer</td>
+          <td class="t-cond" style="color:var(--danger)">PROIBIDO — estado terminal</td>
+          <td>—</td>
+          <td class="t-block">—</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="rule-grid">
+    <div class="rule-card">
+      <div class="rule-card-head"><span class="rule-card-title">Fechamento automático</span></div>
+      <div class="rule-card-body">
+        <p>Ao registrar um apontamento, o sistema soma <code>qtde_produzida</code> de todos os apontamentos da OP (excluindo refugo). Se a soma atingir ou ultrapassar <code>ordem_producao.quantidade</code>, a OP é automaticamente movida para <code>CONCLUÍDA</code>.</p>
+        <div class="pseudo" style="margin-top:8px">total_prod = <span class="pk">SUM</span>(apt.qtde_produzida)
+  <span class="pk">WHERE</span> apt.id_op_operacao <span class="pk">IN</span> op_operacoes_da_op
+
+<span class="pk">IF</span> total_prod >= op.quantidade <span class="pk">THEN</span>
+  <span class="pp">fechar_op</span>(op.id)  <span class="pc">-- ver RN-06</span></div>
+      </div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-card-head"><span class="rule-card-title">Encerramento parcial</span></div>
+      <div class="rule-card-body">
+        <p>O supervisor pode encerrar manualmente uma OP mesmo que a quantidade produzida seja menor que a planejada. Neste caso o sistema:</p>
+        <p>1. Exige confirmação explícita com o saldo não produzido visível.</p>
+        <p>2. Registra a quantidade real concluída.</p>
+        <p>3. Gera estoque apenas pelo que foi efetivamente produzido.</p>
+        <p>4. Não gera OP complementar automaticamente — isso é decisão do planejador.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="note-box warn" style="margin-top:14px">
+    <span class="note-icon">⚠</span>
+    <span>Se a quantidade apontada ultrapassar a quantidade planejada, o sistema <strong>alerta</strong> o operador, mas <strong>não bloqueia</strong> o apontamento. Produção acima do planejado é válida (setup aproveitado, reposição de refugo). O supervisor é notificado visualmente.</span>
+  </div>
+</section>
+
+<!-- ── RN 4: APONTAMENTO ── -->
+<section id="rn-apontamento" class="rn-section">
+  <div class="rn-header">
+    <div class="section-icon icon-teal">④</div>
+    <span class="rn-title">Apontamento de Produção</span>
+    <span class="rn-badge success">RN-04</span>
+    <span class="rn-sub">manual e automático</span>
+  </div>
+
+  <div class="rule-grid" style="margin-bottom:14px">
+    <div class="rule-card">
+      <div class="rule-card-head"><span class="rule-card-title">Modo manual</span></div>
+      <div class="rule-card-body">
+        <p>O operador seleciona a operação da OP, informa quantidade produzida, quantidade de refugo, tipo de defeito (se houver refugo), preenche os parâmetros de qualidade obrigatórios e confirma. O sistema registra data/hora atual, operador logado e turno calculado pelo horário.</p>
+        <p>Pode ser feito <strong>a qualquer momento</strong> enquanto a operação está em status <code>PENDENTE</code> ou <code>EM_EXECUCAO</code>. Múltiplos apontamentos por operação são permitidos (turnos diferentes, por exemplo).</p>
+      </div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-card-head"><span class="rule-card-title">Modo automático (ao finalizar operação)</span></div>
+      <div class="rule-card-body">
+        <p>O operador clica em "Finalizar operação". O sistema gera um apontamento automático com:</p>
+        <p>— <code>hora_inicio</code>: timestamp do início da operação (registrado no <code>op_operacao.data_inicio</code>)</p>
+        <p>— <code>hora_fim</code>: timestamp atual</p>
+        <p>— <code>qtde_produzida</code>: preenchida pelo operador na tela de finalização</p>
+        <p>O apontamento automático ainda exige que o operador informe quantidade e qualidade — apenas as timestamps são preenchidas automaticamente.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="pseudo" style="margin-bottom:14px"><span class="pk">PROCEDURE</span> <span class="pp">registrar_apontamento</span>(dados apontamento)
+<span class="pk">BEGIN TRANSACTION</span>
+
+  <span class="pc">-- 1. Valida: operação deve estar PENDENTE ou EM_EXECUCAO</span>
+  <span class="pk">IF</span> op_op.status <span class="pk">NOT IN</span> (<span class="pv">'PENDENTE'</span>, <span class="pv">'EM_EXECUCAO'</span>) <span class="pk">THEN</span>
+    <span class="pe">RAISE ERROR</span> <span class="pv">'Operação não está disponível para apontamento'</span>
+
+  <span class="pc">-- 2. Valida: OP deve estar LIBERADA ou EM_PRODUCAO</span>
+  <span class="pk">IF</span> op.status <span class="pk">NOT IN</span> (<span class="pv">'LIBERADA'</span>, <span class="pv">'EM_PRODUCAO'</span>) <span class="pk">THEN</span>
+    <span class="pe">RAISE ERROR</span> <span class="pv">'Ordem de produção não está liberada'</span>
+
+  <span class="pc">-- 3. Valida quantidade: produzida + refugo não pode ser negativa</span>
+  <span class="pk">IF</span> dados.qtde_produzida < <span class="pv">0</span> <span class="pk">OR</span> dados.qtde_refugo < <span class="pv">0</span> <span class="pk">THEN</span>
+    <span class="pe">RAISE ERROR</span> <span class="pv">'Quantidades não podem ser negativas'</span>
+
+  <span class="pc">-- 4. Refugo requer tipo de defeito</span>
+  <span class="pk">IF</span> dados.qtde_refugo > <span class="pv">0</span> <span class="pk">AND</span> dados.id_tipo_defeito IS NULL <span class="pk">THEN</span>
+    <span class="pe">RAISE ERROR</span> <span class="pv">'Informe o tipo de defeito para o refugo'</span>
+
+  <span class="pc">-- 5. Valida parâmetros de qualidade obrigatórios</span>
+  params_obrig = <span class="pk">SELECT</span> * <span class="pk">FROM</span> parametro_qualidade
+                 <span class="pk">WHERE</span> id_operacao = op_op.id_operacao_rot <span class="pk">AND</span> obrigatorio = <span class="pv">TRUE</span>
+  <span class="pk">FOR EACH</span> param <span class="pk">IN</span> params_obrig <span class="pk">DO</span>
+    <span class="pk">IF</span> param.id <span class="pk">NOT IN</span> dados.resultado_qualidade <span class="pk">THEN</span>
+      <span class="pe">RAISE ERROR</span> <span class="pv">'Parâmetro obrigatório não preenchido: {param.descricao}'</span>
+
+  <span class="pc">-- 6. Calcula turno pelo horário atual</span>
+  id_turno = <span class="pp">detectar_turno</span>(<span class="pp">NOW</span>())
+
+  <span class="pc">-- 7. Insere apontamento</span>
+  <span class="pk">INSERT INTO</span> apontamento (id_op_operacao, id_operador, id_equipamento,
+    id_turno, data_apontamento, hora_inicio, hora_fim,
+    qtde_produzida, qtde_refugo, qtde_retrabalho,
+    id_tipo_defeito, resultado_qualidade, criado_por)
+  <span class="pk">VALUES</span> (...)
+
+  <span class="pc">-- 8. Atualiza status da OP e da operação</span>
+  <span class="pk">IF</span> op.status = <span class="pv">'LIBERADA'</span> <span class="pk">THEN</span>
+    <span class="pk">UPDATE</span> ordem_producao <span class="pk">SET</span> status = <span class="pv">'EM_PRODUCAO'</span>, data_inicio = <span class="pp">NOW</span>()
+
+  <span class="pc">-- 9. Gera entrada em estoque_producao (apenas qtde produzida, não refugo)</span>
+  <span class="pk">IF</span> dados.qtde_produzida > <span class="pv">0</span> <span class="pk">THEN</span>
+    <span class="pp">gerar_entrada_estoque</span>(op.id_produto, op.id, dados.qtde_produzida)
+
+  <span class="pc">-- 10. Verifica fechamento automático da OP</span>
+  <span class="pp">verificar_fechamento_op</span>(op.id)
+
+<span class="pk">COMMIT</span></div>
+
+  <div class="rule-card">
+    <div class="rule-card-head"><span class="rule-card-title">Detecção automática de turno</span></div>
+    <div class="rule-card-body" style="padding:14px">
+      <p style="margin-bottom:10px">O turno é inferido pelo horário atual comparado com os registros de <code>turno</code>. Se o horário não se enquadrar em nenhum turno ativo, o campo <code>id_turno</code> fica <code>NULL</code> e um alerta é exibido. O operador pode selecionar manualmente.</p>
+      <div class="pseudo"><span class="pk">FUNCTION</span> <span class="pp">detectar_turno</span>(p_hora TIMESTAMP) <span class="pk">RETURNS</span> SMALLINT
+  <span class="pk">SELECT</span> id <span class="pk">FROM</span> turno
+  <span class="pk">WHERE</span> ativo = <span class="pv">TRUE</span>
+    <span class="pk">AND</span> hora_inicio <= <span class="pp">TIME</span>(p_hora)
+    <span class="pk">AND</span> hora_fim   >= <span class="pp">TIME</span>(p_hora)
+  <span class="pk">LIMIT</span> <span class="pv">1</span>
+<span class="pc">-- Turno noturno que cruza meia-noite exige tratamento especial:
+-- hora_inicio > hora_fim indica virada de dia</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── RN 5: PARADA ── -->
+<section id="rn-parada" class="rn-section">
+  <div class="rn-header">
+    <div class="section-icon icon-amber">⑤</div>
+    <span class="rn-title">Registro de Parada de Produção</span>
+    <span class="rn-badge warn">RN-05</span>
+    <span class="rn-sub">base do cálculo de OEE</span>
+  </div>
+
+  <div class="rule-grid" style="margin-bottom:14px">
+    <div class="rule-card">
+      <div class="rule-card-head"><span class="rule-card-title">Abertura da parada</span></div>
+      <div class="rule-card-body">
+        <p>O operador aciona "Registrar parada" informando o <code>motivo_parada</code> e o equipamento. O sistema registra <code>hora_inicio = NOW()</code>.</p>
+        <p>Uma operação pode ter <strong>múltiplas paradas</strong> ao longo do dia. Não há limite de paradas por operação.</p>
+        <p>Não é possível ter duas paradas <strong>abertas simultaneamente</strong> para o mesmo equipamento. O sistema bloqueia e exige fechar a parada anterior.</p>
+      </div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-card-head"><span class="rule-card-title">Fechamento da parada</span></div>
+      <div class="rule-card-body">
+        <p>O operador clica "Retomar produção". O sistema define <code>hora_fim = NOW()</code> e calcula automaticamente:</p>
+        <div class="pseudo" style="margin-top:8px">duracao_min = TIMESTAMPDIFF(
+  MINUTE, hora_inicio, hora_fim)</div>
+        <p style="margin-top:8px">Paradas com duração menor que 1 minuto são aceitas mas sinalizadas como suspeitas para revisão.</p>
+        <p>Parada encerrada não pode ser editada — apenas anotações em <code>observacoes</code> são permitidas após o fechamento.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="rule-card" style="margin-bottom:14px">
+    <div class="rule-card-head"><span class="rule-card-title">Categorias OEE e impacto no cálculo</span></div>
+    <div class="rule-card-body" style="padding:14px">
+      <table class="trans-table">
+        <thead>
+          <tr><th>Categoria OEE</th><th>Exemplos de motivo</th><th>Impacta OEE?</th><th>Componente</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="color:#fcd34d">DISPONIBILIDADE</td>
+            <td>Quebra de máquina, falta de material, setup não planejado</td>
+            <td style="color:#fca5a5">Sim</td>
+            <td>Reduz disponibilidade</td>
+          </tr>
+          <tr>
+            <td style="color:#fcd34d">DESEMPENHO</td>
+            <td>Micro-paradas, velocidade reduzida, ajustes</td>
+            <td style="color:#fca5a5">Sim</td>
+            <td>Reduz desempenho</td>
+          </tr>
+          <tr>
+            <td style="color:#fcd34d">QUALIDADE</td>
+            <td>Retrabalho, rejeição em lote</td>
+            <td style="color:#fca5a5">Sim</td>
+            <td>Reduz qualidade</td>
+          </tr>
+          <tr>
+            <td style="color:#94a3b8">PLANEJADA</td>
+            <td>Refeição, reunião, feriado, manutenção preventiva programada</td>
+            <td style="color:#6ee7b7">Não</td>
+            <td>Desconta do tempo disponível</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ── RN 6: ESTOQUE ── -->
+<section id="rn-estoque" class="rn-section">
+  <div class="rn-header">
+    <div class="section-icon icon-green">⑥</div>
+    <span class="rn-title">Geração e Movimentação de Estoque</span>
+    <span class="rn-badge success">RN-06</span>
+    <span class="rn-sub">tabela de movimentos — saldo calculado</span>
+  </div>
+
+  <div class="rule-grid" style="margin-bottom:14px">
+    <div class="rule-card">
+      <div class="rule-card-head"><span class="rule-card-title">Regras de movimentação</span></div>
+      <div class="rule-card-body">
+        <p><strong>ENTRADA</strong> — gerada automaticamente por apontamento de produção. Quantidade = <code>qtde_produzida</code> (nunca inclui refugo).</p>
+        <p><strong>SAÍDA</strong> — registrada manualmente ao vincular estoque a uma OV concluída, ou ao realizar uma expedição. Requer <code>referencia_ov</code> preenchida.</p>
+        <p><strong>AJUSTE</strong> — correção manual de inventário. Requer <code>observacoes</code> obrigatório e só pode ser feito por ADMIN ou SUPERVISOR.</p>
+      </div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-card-head"><span class="rule-card-title">Consulta de saldo atual</span></div>
+      <div class="rule-card-body">
+        <p>O saldo nunca é armazenado em um campo fixo — é sempre calculado via query. Isso garante rastreabilidade completa e elimina inconsistências por atualização parcial.</p>
+        <div class="pseudo" style="margin-top:8px"><span class="pk">SELECT</span>
+  id_produto,
+  <span class="pk">SUM</span>(<span class="pk">CASE</span>
+    <span class="pk">WHEN</span> tipo_movimento = <span class="pv">'ENTRADA'</span>
+      <span class="pk">THEN</span>  quantidade
+    <span class="pk">WHEN</span> tipo_movimento = <span class="pv">'SAIDA'</span>
+      <span class="pk">THEN</span> -quantidade
+    <span class="pk">WHEN</span> tipo_movimento = <span class="pv">'AJUSTE'</span>
+      <span class="pk">THEN</span>  quantidade <span class="pc">-- pode ser negativo</span>
+  <span class="pk">END</span>) <span class="pk">AS</span> saldo_atual
+<span class="pk">FROM</span> estoque_producao
+<span class="pk">WHERE</span> id_produto = <span class="pv">:id</span>
+<span class="pk">GROUP BY</span> id_produto</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rule-card">
+    <div class="rule-card-head"><span class="rule-card-title">Procedure de geração de entrada (chamada pelo apontamento)</span></div>
+    <div class="rule-card-body" style="padding:14px">
+      <div class="pseudo"><span class="pk">PROCEDURE</span> <span class="pp">gerar_entrada_estoque</span>(p_id_produto INT, p_id_op INT, p_qtde DECIMAL)
+  <span class="pk">INSERT INTO</span> estoque_producao (
+    id_produto, id_op, lote, quantidade,
+    tipo_movimento, data_movimento, criado_por)
+  <span class="pk">VALUES</span> (
+    p_id_produto,
+    p_id_op,
+    <span class="pp">gerar_lote</span>(p_id_op),  <span class="pc">-- ex: LOT-20250101-0042</span>
+    p_qtde,
+    <span class="pv">'ENTRADA'</span>,
+    <span class="pp">NOW</span>(),
+    <span class="pc">:usuario_sessao</span>)
+
+<span class="pc">-- Lote: opcional. Gerado automaticamente como OP-DATA-SEQUENCIAL.
+-- Se rastreabilidade não for exigida, lote pode ficar NULL.</span></div>
+    </div>
+  </div>
+
+  <div class="note-box" style="margin-top:14px">
+    <span class="note-icon">ℹ</span>
+    <span>Ao concluir uma OP (<code>status → CONCLUÍDA</code>), o sistema verifica se o estoque gerado pelos apontamentos cobre a quantidade planejada. Se houver divergência, um relatório de encerramento é apresentado ao supervisor antes de confirmar o fechamento.</span>
+  </div>
+</section>
+
+<!-- ── RN 7: INDICADORES ── -->
+<section id="rn-indicadores" class="rn-section">
+  <div class="rn-header">
+    <div class="section-icon icon-blue">⑦</div>
+    <span class="rn-title">Indicadores Derivados</span>
+    <span class="rn-badge">RN-07</span>
+    <span class="rn-sub">calculados em query — sem tabela própria</span>
+  </div>
+
+  <div class="ind-grid" style="margin-bottom:20px">
+    <div class="ind-card">
+      <div class="ind-name">OEE Global</div>
+      <div class="ind-formula">OEE = D × P × Q</div>
+      <div class="ind-desc">Produto das três taxas abaixo. Referência mundial: OEE ≥ 85% é considerado classe mundial.</div>
+    </div>
+    <div class="ind-card">
+      <div class="ind-name">Disponibilidade (D)</div>
+      <div class="ind-formula">D = tempo_operando / tempo_disponivel</div>
+      <div class="ind-desc"><code>tempo_disponivel</code> = horas do turno ativas menos paradas planejadas. <code>tempo_operando</code> = disponível menos paradas não planejadas (categoria DISPONIBILIDADE).</div>
+    </div>
+    <div class="ind-card">
+      <div class="ind-name">Desempenho (P)</div>
+      <div class="ind-formula">P = qtde_real / qtde_teórica</div>
+      <div class="ind-desc"><code>qtde_teórica</code> = tempo_operando ÷ tempo_ciclo da operação. Mede se a máquina produziu na velocidade esperada.</div>
+    </div>
+    <div class="ind-card">
+      <div class="ind-name">Qualidade (Q)</div>
+      <div class="ind-formula">Q = qtde_boa / (qtde_boa + refugo)</div>
+      <div class="ind-desc"><code>qtde_boa</code> = qtde_produzida - qtde_refugo - qtde_retrabalho. Mede a proporção de peças conformes na primeira passagem.</div>
+    </div>
+    <div class="ind-card">
+      <div class="ind-name">Taxa de refugo</div>
+      <div class="ind-formula">refugo% = refugo / (prod + refugo)</div>
+      <div class="ind-desc">Percentual de peças refugadas sobre o total processado. Detalhável por tipo de defeito, por operação, por operador e por equipamento.</div>
+    </div>
+    <div class="ind-card">
+      <div class="ind-name">Lead time real vs planejado</div>
+      <div class="ind-formula">Δ = data_fim_real − data_prevista</div>
+      <div class="ind-desc">Diferença em dias entre o encerramento real da OP e a data prevista. Positivo = atraso. Negativo = antecipação.</div>
+    </div>
+    <div class="ind-card">
+      <div class="ind-name">Produção por turno</div>
+      <div class="ind-formula">SUM(qtde_prod) GROUP BY turno, data</div>
+      <div class="ind-desc">Quantidade produzida agregada por turno e data. Base para análise de produtividade por horário e comparativo entre turnos.</div>
+    </div>
+    <div class="ind-card">
+      <div class="ind-name">Eficiência por operador</div>
+      <div class="ind-formula">qtde_real / (tempo × 1/ciclo)</div>
+      <div class="ind-desc">Quanto o operador produziu versus o que seria esperado pelo tempo ciclo padrão. Permite comparativo entre operadores na mesma operação.</div>
+    </div>
+    <div class="ind-card">
+      <div class="ind-name">Tempo médio de parada</div>
+      <div class="ind-formula">AVG(duracao_min) GROUP BY motivo</div>
+      <div class="ind-desc">Duração média das paradas agrupadas por motivo. Identifica o motivo que mais impacta a disponibilidade do equipamento.</div>
+    </div>
+  </div>
+
+  <div class="rule-card">
+    <div class="rule-card-head"><span class="rule-card-title">Query base de OEE por equipamento e período</span></div>
+    <div class="rule-card-body" style="padding:14px">
+      <div class="pseudo"><span class="pk">SELECT</span>
+  e.codigo                                     <span class="pk">AS</span> equipamento,
+  t.codigo                                     <span class="pk">AS</span> turno,
+  apt.data_apontamento                         <span class="pk">AS</span> data,
+
+  <span class="pc">-- Tempo disponível (horas do turno em minutos)</span>
+  t.horas_disponiveis * <span class="pv">60</span>                     <span class="pk">AS</span> tempo_disp_min,
+
+  <span class="pc">-- Tempo de parada não planejada (categoria DISPONIBILIDADE)</span>
+  <span class="pk">COALESCE</span>(<span class="pk">SUM</span>(p.duracao_min
+    <span class="pk">FILTER WHERE</span> mp.categoria_oee = <span class="pv">'DISPONIBILIDADE'</span>), <span class="pv">0</span>) <span class="pk">AS</span> parada_disp_min,
+
+  <span class="pc">-- Quantidade boa e refugo</span>
+  <span class="pk">SUM</span>(apt.qtde_produzida)                    <span class="pk">AS</span> qtde_boa,
+  <span class="pk">SUM</span>(apt.qtde_refugo)                       <span class="pk">AS</span> qtde_refugo,
+
+  <span class="pc">-- Quantidade teórica: tempo operando / tempo ciclo</span>
+  (<span class="pv">t.horas_disponiveis</span> * <span class="pv">60</span>
+    - <span class="pk">COALESCE</span>(<span class="pk">SUM</span>(p.duracao_min), <span class="pv">0</span>))
+    / <span class="pk">NULLIF</span>(opr.tempo_ciclo_min, <span class="pv">0</span>)          <span class="pk">AS</span> qtde_teorica,
+
+  <span class="pc">-- OEE calculado</span>
+  ROUND(
+    <span class="pc">-- D</span>
+    ((<span class="pv">t.horas_disponiveis</span>*<span class="pv">60</span> - parada_disp_min) / (<span class="pv">t.horas_disponiveis</span>*<span class="pv">60</span>))
+    <span class="pc">-- P</span>
+    * (<span class="pk">SUM</span>(apt.qtde_produzida) / qtde_teorica)
+    <span class="pc">-- Q</span>
+    * (<span class="pk">SUM</span>(apt.qtde_produzida)
+      / <span class="pk">NULLIF</span>(<span class="pk">SUM</span>(apt.qtde_produzida + apt.qtde_refugo), <span class="pv">0</span>))
+  * <span class="pv">100</span>, <span class="pv">2</span>)                                  <span class="pk">AS</span> oee_pct
+
+<span class="pk">FROM</span> apontamento apt
+<span class="pk">JOIN</span> op_operacao op_op <span class="pk">ON</span> op_op.id = apt.id_op_operacao
+<span class="pk">JOIN</span> operacao_roteiro opr <span class="pk">ON</span> opr.id = op_op.id_operacao_rot
+<span class="pk">JOIN</span> equipamento e     <span class="pk">ON</span> e.id = apt.id_equipamento
+<span class="pk">JOIN</span> turno t           <span class="pk">ON</span> t.id = apt.id_turno
+<span class="pk">LEFT JOIN</span> parada_producao p <span class="pk">ON</span> p.id_op_operacao = op_op.id
+<span class="pk">LEFT JOIN</span> motivo_parada mp  <span class="pk">ON</span> mp.id = p.id_motivo_parada
+
+<span class="pk">WHERE</span> apt.data_apontamento <span class="pk">BETWEEN</span> <span class="pv">:data_ini</span> <span class="pk">AND</span> <span class="pv">:data_fim</span>
+  <span class="pk">AND</span> (<span class="pv">:id_equip</span> IS NULL <span class="pk">OR</span> e.id = <span class="pv">:id_equip</span>)
+
+<span class="pk">GROUP BY</span> e.codigo, t.codigo, apt.data_apontamento, opr.tempo_ciclo_min,
+         t.horas_disponiveis
+<span class="pk">ORDER BY</span> apt.data_apontamento <span class="pk">DESC</span>, e.codigo</div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <span>MES Light · Especificação Técnica v2.0 · Cadastros + Regras de Negócio</span>
+  <span>18 tabelas · 5 domínios · 7 grupos de regras · SQL genérico (ajustar para SGBD alvo)</span>
+</footer>
+
+<script>
+  const sections = document.querySelectorAll('section[id]');
+  const links    = document.querySelectorAll('nav a');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(l => l.classList.remove('active'));
+        const m = document.querySelector('nav a[href="#' + e.target.id + '"]');
+        if (m) m.classList.add('active');
+      }
+    });
+  }, { threshold: 0.2 });
+  sections.forEach(s => obs.observe(s));
+</script>
+
+</body>
+</html>

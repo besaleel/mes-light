@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MES Light — Apontamento de Produção</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --c-bg:       #1A1210;
+  --c-surface:  #251B18;
+  --c-surface2: #2E221E;
+  --c-border:   #3D2E28;
+  --c-terra-lt: #B88F76;
+  --c-terra-dk: #81655A;
+  --c-amber:    #E8993A;
+  --c-gold:     #F1A029;
+  --c-text:     #F4EDE8;
+  --c-text-2:   #C4A898;
+  --c-text-3:   #7A6059;
+  --c-green:    #3DAA72;
+  --c-green-lt: #1E4D35;
+  --c-red:      #D94F3D;
+  --c-red-lt:   #4D1F1A;
+  --c-blue:     #4A9ECC;
+  --c-warn:     #D4AC3A;
+  --c-warn-lt:  #4D3D10;
+  --h-btn:      56px;
+  --h-btn-lg:   72px;
+  --h-inp:      52px;
+  --font:       Verdana, Tahoma, sans-serif;
+  --radius:     8px;
+  --radius-lg:  12px;
+}
+
+html, body {
+  height: 100%; background: var(--c-bg);
+  font-family: var(--font); color: var(--c-text);
+  font-size: 14px; line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+/* ── LAYOUT ─────────────────────────────────────────────────────── */
+.screen {
+  display: grid;
+  grid-template-rows: 64px 1fr 80px;
+  grid-template-columns: 300px 1fr;
+  height: 100vh;
+  gap: 0;
+}
+
+/* ── HEADER ─────────────────────────────────────────────────────── */
+.header {
+  grid-column: 1 / -1;
+  background: var(--c-surface);
+  border-bottom: 2px solid var(--c-border);
+  display: flex; align-items: center;
+  padding: 0 20px; gap: 16px;
+}
+.header-brand {
+  display: flex; align-items: center; gap: 10px;
+}
+.header-brand img { width: 36px; height: 36px; object-fit: contain; }
+.header-title { font-size: 15px; font-weight: bold; color: var(--c-text); }
+.header-sub { font-size: 10px; color: var(--c-text-3); text-transform: uppercase; letter-spacing: .1em; }
+
+.header-op {
+  margin-left: 20px; padding-left: 20px;
+  border-left: 1px solid var(--c-border);
+}
+.header-op-label { font-size: 10px; color: var(--c-text-3); text-transform: uppercase; letter-spacing: .08em; }
+.header-op-value { font-size: 14px; font-weight: bold; color: var(--c-gold); }
+
+.header-right {
+  margin-left: auto; display: flex; align-items: center; gap: 16px;
+}
+.header-clock {
+  font-size: 22px; font-weight: bold;
+  color: var(--c-text); letter-spacing: .04em;
+  font-variant-numeric: tabular-nums;
+}
+.header-date { font-size: 11px; color: var(--c-text-3); text-align: right; }
+
+/* ── LEFT PANEL: OP INFO ─────────────────────────────────────────── */
+.panel-left {
+  background: var(--c-surface);
+  border-right: 1px solid var(--c-border);
+  display: flex; flex-direction: column;
+  overflow-y: auto; padding: 0;
+}
+
+.op-block {
+  padding: 16px 16px 14px;
+  border-bottom: 1px solid var(--c-border);
+}
+.op-block-label {
+  font-size: 10px; text-transform: uppercase; letter-spacing: .1em;
+  color: var(--c-text-3); margin-bottom: 4px;
+}
+.op-block-value {
+  font-size: 13px; color: var(--c-text); font-weight: bold;
+}
+.op-block-sub { font-size: 11px; color: var(--c-text-2); margin-top: 2px; }
+
+/* progress bar */
+.prog-wrap {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--c-border);
+}
+.prog-header { display: flex; justify-content: space-between; margin-bottom: 8px; }
+.prog-label  { font-size: 11px; color: var(--c-text-3); text-transform: uppercase; letter-spacing: .08em; }
+.prog-val    { font-size: 11px; color: var(--c-gold); font-weight: bold; }
+.prog-bar-bg {
+  height: 10px; background: var(--c-surface2);
+  border-radius: 5px; overflow: hidden;
+}
+.prog-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--c-terra-lt), var(--c-gold));
+  border-radius: 5px;
+  transition: width .4s ease;
+}
+.prog-detail {
+  display: flex; justify-content: space-between; margin-top: 6px;
+  font-size: 11px; color: var(--c-text-3);
+}
+.prog-detail strong { color: var(--c-text-2); }
+
+/* meta shift */
+.shift-block {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--c-border);
+}
+.shift-row {
+  display: flex; align-items: center;
+  justify-content: space-between; margin-bottom: 6px;
+}
+.shift-row:last-child { margin-bottom: 0; }
+.shift-key   { font-size: 11px; color: var(--c-text-3); }
+.shift-val   { font-size: 12px; color: var(--c-text); font-weight: bold; }
+
+/* operations list -->
+.ops-list { flex: 1; padding: 0; }
+.ops-list-header {
+  font-size: 10px; text-transform: uppercase; letter-spacing: .1em;
+  color: var(--c-text-3); padding: 12px 16px 8px;
+}
+.op-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 16px; border-bottom: 1px solid var(--c-border);
+  cursor: pointer; transition: background .12s;
+}
+.op-row:hover { background: rgba(241,160,41,.06); }
+.op-row.active { background: rgba(241,160,41,.12); border-left: 3px solid var(--c-gold); }
+.op-row.done   { opacity: .5; }
+.op-seq {
+  width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: bold; flex-shrink: 0;
+  background: var(--c-surface2); color: var(--c-text-2);
+}
+.op-row.active .op-seq { background: var(--c-gold); color: #1A1210; }
+.op-row.done   .op-seq { background: var(--c-green-lt); color: var(--c-green); }
+.op-info { flex: 1; overflow: hidden; }
+.op-name { font-size: 12px; color: var(--c-text); font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.op-equip{ font-size: 11px; color: var(--c-text-3); }
+.op-status-dot {
+  width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+}
+.dot-active  { background: var(--c-gold); box-shadow: 0 0 6px rgba(241,160,41,.6); }
+.dot-done    { background: var(--c-green); }
+.dot-pending { background: var(--c-text-3); }
+
+/* ── RIGHT PANEL: FORM ──────────────────────────────────────────── */
+.panel-right {
+  background: var(--c-bg);
+  overflow-y: auto;
+  padding: 20px;
+  display: flex; flex-direction: column; gap: 16px;
+}
+
+/* section card */
+.apt-card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.apt-card-header {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--c-border);
+  display: flex; align-items: center; gap: 8px;
+  background: var(--c-surface2);
+}
+.apt-card-title {
+  font-size: 11px; font-weight: bold; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--c-terra-lt);
+}
+.apt-card-body { padding: 16px; }
+
+/* large inputs */
+.inp-lg {
+  width: 100%; height: var(--h-inp);
+  background: var(--c-surface2); border: 2px solid var(--c-border);
+  border-radius: var(--radius); color: var(--c-text);
+  font-family: var(--font); font-size: 18px; font-weight: bold;
+  text-align: center; outline: none;
+  transition: border-color .15s, box-shadow .15s;
+  -moz-appearance: textfield;
+}
+.inp-lg:focus {
+  border-color: var(--c-amber);
+  box-shadow: 0 0 0 4px rgba(232,153,58,.2);
+}
+.inp-lg::placeholder { font-size: 14px; color: var(--c-text-3); font-weight: normal; }
+.inp-lg::-webkit-outer-spin-button,
+.inp-lg::-webkit-inner-spin-button { -webkit-appearance: none; }
+select.inp-lg { cursor: pointer; font-size: 14px; padding: 0 14px; text-align: left; }
+
+.inp-label {
+  font-size: 11px; font-weight: bold; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--c-text-3);
+  text-align: center; margin-bottom: 6px;
+}
+.inp-unit {
+  font-size: 11px; color: var(--c-text-3); text-align: center; margin-top: 4px;
+}
+
+/* qty grid */
+.qty-grid {
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;
+}
+
+/* quality params */
+.param-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+}
+.param-field { display: flex; flex-direction: column; gap: 4px; }
+.param-range {
+  display: flex; justify-content: space-between;
+  font-size: 10px; color: var(--c-text-3); margin-top: 3px;
+}
+.param-status {
+  height: 3px; border-radius: 2px; margin-top: 3px;
+  background: var(--c-green); transition: background .2s;
+}
+.param-status.warn { background: var(--c-warn); }
+.param-status.err  { background: var(--c-red); }
+
+/* defect select */
+.defect-row {
+  display: flex; gap: 10px; align-items: flex-end;
+}
+
+/* ── FOOTER BAR ─────────────────────────────────────────────────── */
+.footer-bar {
+  grid-column: 1 / -1;
+  background: var(--c-surface);
+  border-top: 2px solid var(--c-border);
+  display: flex; align-items: center;
+  padding: 0 20px; gap: 12px;
+}
+
+/* large action buttons */
+.btn-apt {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 8px; height: var(--h-btn);
+  padding: 0 24px; border-radius: var(--radius);
+  font-family: var(--font); font-size: 13px; font-weight: bold;
+  cursor: pointer; border: none; letter-spacing: .04em;
+  transition: filter .15s, transform .08s, box-shadow .15s;
+  white-space: nowrap;
+}
+.btn-apt:active { transform: scale(.97); }
+.btn-apt-primary {
+  background: linear-gradient(180deg, var(--c-gold) 0%, #C87A10 100%);
+  color: #1A1210;
+  box-shadow: 0 3px 8px rgba(241,160,41,.4);
+}
+.btn-apt-primary:hover { filter: brightness(1.08); }
+.btn-apt-success {
+  background: linear-gradient(180deg, #3DAA72 0%, #27704A 100%);
+  color: #FFF;
+  box-shadow: 0 3px 8px rgba(61,170,114,.4);
+}
+.btn-apt-success:hover { filter: brightness(1.1); }
+.btn-apt-danger {
+  background: linear-gradient(180deg, #D94F3D 0%, #A83020 100%);
+  color: #FFF;
+  box-shadow: 0 3px 8px rgba(217,79,61,.35);
+}
+.btn-apt-danger:hover { filter: brightness(1.1); }
+.btn-apt-warn {
+  background: linear-gradient(180deg, var(--c-warn) 0%, #9A7A1A 100%);
+  color: #1A1210;
+  box-shadow: 0 3px 8px rgba(212,172,58,.35);
+}
+.btn-apt-warn:hover { filter: brightness(1.1); }
+.btn-apt-ghost {
+  background: var(--c-surface2);
+  color: var(--c-text-2);
+  border: 1px solid var(--c-border);
+}
+.btn-apt-ghost:hover { background: var(--c-border); color: var(--c-text); }
+.btn-ico { font-size: 16px; }
+.btn-apt-lg { height: var(--h-btn-lg); font-size: 15px; padding: 0 32px; }
+
+/* active pause banner */
+.pause-banner {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--c-red-lt); border: 1px solid rgba(217,79,61,.4);
+  border-radius: var(--radius); padding: 12px 16px;
+}
+.pause-dot {
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--c-red);
+  animation: pulse 1.2s ease-in-out infinite;
+  flex-shrink: 0;
+}
+@keyframes pulse {
+  0%,100% { opacity: 1; box-shadow: 0 0 0 0 rgba(217,79,61,.5); }
+  50%      { opacity: .8; box-shadow: 0 0 0 6px rgba(217,79,61,0); }
+}
+.pause-text { flex: 1; }
+.pause-title { font-size: 13px; font-weight: bold; color: var(--c-red); }
+.pause-sub   { font-size: 11px; color: var(--c-text-3); }
+.pause-timer { font-size: 22px; font-weight: bold; color: var(--c-red); font-variant-numeric: tabular-nums; }
+
+/* modal fullscreen for totem */
+.overlay {
+  position: fixed; inset: 0;
+  background: rgba(10,6,5,.75);
+  z-index: 100; display: flex; align-items: center; justify-content: center;
+  padding: 24px;
+  backdrop-filter: blur(3px);
+  animation: fadeIn .2s ease;
+}
+@keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+.modal-apt {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 16px 48px rgba(0,0,0,.5);
+  width: 100%; max-width: 500px;
+  animation: slideUp .22s ease;
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px) }
+  to   { opacity: 1; transform: translateY(0) }
+}
+.modal-apt-header {
+  padding: 18px 20px 14px; border-bottom: 1px solid var(--c-border);
+  display: flex; align-items: center; gap: 10px;
+}
+.modal-apt-title { font-size: 16px; font-weight: bold; color: var(--c-text); }
+.modal-apt-body  { padding: 20px; }
+.modal-apt-footer{
+  padding: 14px 20px; border-top: 1px solid var(--c-border);
+  display: flex; gap: 10px; justify-content: flex-end;
+}
+.modal-pause-list {
+  display: flex; flex-direction: column; gap: 8px;
+}
+.pause-option {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 16px; border-radius: var(--radius);
+  background: var(--c-surface2); border: 1px solid var(--c-border);
+  cursor: pointer; transition: border-color .12s, background .12s;
+}
+.pause-option:hover, .pause-option.selected {
+  border-color: var(--c-amber); background: rgba(241,160,41,.08);
+}
+.pause-code { font-size: 11px; font-weight: bold; color: var(--c-gold); min-width: 40px; }
+.pause-desc { font-size: 13px; color: var(--c-text); }
+.pause-cat  { font-size: 10px; color: var(--c-text-3); }
+
+/* toast */
+.toast-area { position: fixed; top: 80px; right: 20px; display: flex; flex-direction: column; gap: 8px; z-index: 200; }
+.toast {
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px 18px; border-radius: var(--radius);
+  font-size: 13px; min-width: 260px; max-width: 400px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.4);
+  animation: toastIn .25s ease;
+}
+@keyframes toastIn { from { opacity: 0; transform: translateX(40px) } to { opacity: 1; transform: translateX(0) } }
+.toast-success { background: #1E4D35; border: 1px solid var(--c-green); color: var(--c-text); }
+.toast-danger  { background: var(--c-red-lt); border: 1px solid var(--c-red); color: var(--c-text); }
+.toast-info    { background: var(--c-surface2); border: 1px solid var(--c-border); color: var(--c-text); }
+
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--c-border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="screen">
+
+  <!-- ── HEADER ────────────────────────────────────────────────── -->
+  <header class="header">
+    <div class="header-brand">
+      <img id="logo-img" src="" alt="MES">
+      <div>
+        <div class="header-title">MES Light</div>
+        <div class="header-sub">Apontamento de Produção</div>
+      </div>
+    </div>
+    <div class="header-op">
+      <div class="header-op-label">Ordem de Produção</div>
+      <div class="header-op-value">OP-20260115-0042</div>
+    </div>
+    <div class="header-op" style="border-left-color:var(--c-border)">
+      <div class="header-op-label">Liga</div>
+      <div class="header-op-value" style="color:var(--c-terra-lt)">SAE1020</div>
+    </div>
+    <div class="header-right">
+      <div>
+        <div class="header-clock" id="clock">--:--:--</div>
+        <div class="header-date" id="dateh">--/--/----</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── LEFT PANEL ────────────────────────────────────────────── -->
+  <aside class="panel-left">
+
+    <div class="op-block">
+      <div class="op-block-label">Produto</div>
+      <div class="op-block-value">Aço Carbono SAE 1020</div>
+      <div class="op-block-sub">Corrida · 65.000 kg planejados</div>
+    </div>
+
+    <div class="op-block">
+      <div class="op-block-label">Cliente / OV</div>
+      <div class="op-block-value">Siderex S.A.</div>
+      <div class="op-block-sub">OV-0042 · Entrega 15/01/2026</div>
+    </div>
+
+    <div class="prog-wrap">
+      <div class="prog-header">
+        <span class="prog-label">Progresso da corrida</span>
+        <span class="prog-val">42.500 / 65.000 kg</span>
+      </div>
+      <div class="prog-bar-bg">
+        <div class="prog-bar" style="width:65%"></div>
+      </div>
+      <div class="prog-detail">
+        <span>Produzido: <strong>42.500 kg</strong></span>
+        <span>Saldo: <strong>22.500 kg</strong></span>
+      </div>
+    </div>
+
+    <div class="shift-block">
+      <div class="shift-row">
+        <span class="shift-key">Turno</span>
+        <span class="shift-val">Manhã (06:00–14:00)</span>
+      </div>
+      <div class="shift-row">
+        <span class="shift-key">Operador</span>
+        <span class="shift-val">Carlos Lima</span>
+      </div>
+      <div class="shift-row">
+        <span class="shift-key">Equipamento</span>
+        <span class="shift-val">FEA-01</span>
+      </div>
+      <div class="shift-row">
+        <span class="shift-key">Meta do turno</span>
+        <span class="shift-val" style="color:var(--c-gold)">22.500 kg</span>
+      </div>
+    </div>
+
+    <div class="ops-list">
+      <div class="ops-list-header">Operações da OP</div>
+
+      <div class="op-row done">
+        <div class="op-seq">10</div>
+        <div class="op-info">
+          <div class="op-name">Fusão + Escória</div>
+          <div class="op-equip">FEA-01 · Concluída</div>
+        </div>
+        <div class="op-status-dot dot-done"></div>
+      </div>
+
+      <div class="op-row active">
+        <div class="op-seq">20</div>
+        <div class="op-info">
+          <div class="op-name">Refino na Panela</div>
+          <div class="op-equip">FPA-01 · Em execução</div>
+        </div>
+        <div class="op-status-dot dot-active"></div>
+      </div>
+
+      <div class="op-row">
+        <div class="op-seq">30</div>
+        <div class="op-info">
+          <div class="op-name">Lingotamento</div>
+          <div class="op-equip">LIC-01 · Pendente</div>
+        </div>
+        <div class="op-status-dot dot-pending"></div>
+      </div>
+
+      <div class="op-row">
+        <div class="op-seq">40</div>
+        <div class="op-info">
+          <div class="op-name">Laminação</div>
+          <div class="op-equip">LAM-01 · Pendente</div>
+        </div>
+        <div class="op-status-dot dot-pending"></div>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- ── RIGHT PANEL: FORM ──────────────────────────────────────── -->
+  <main class="panel-right">
+
+    <!-- current operation banner -->
+    <div style="background:rgba(241,160,41,.08);border:1px solid rgba(241,160,41,.25);border-radius:var(--radius);padding:12px 16px;display:flex;align-items:center;gap:12px">
+      <div style="font-size:22px">⬡</div>
+      <div>
+        <div style="font-size:14px;font-weight:bold;color:var(--c-gold)">Op. 20 — Refino na Panela</div>
+        <div style="font-size:11px;color:var(--c-text-3)">FPA-01 · Início: 09:18 · Tempo decorrido: <span id="elapsed" style="color:var(--c-text-2);font-weight:bold">01:24:32</span></div>
+      </div>
+    </div>
+
+    <!-- qty card -->
+    <div class="apt-card">
+      <div class="apt-card-header">
+        <span>⚖</span>
+        <span class="apt-card-title">Quantidades</span>
+        <span style="margin-left:auto;font-size:11px;color:var(--c-text-3)">em kg</span>
+      </div>
+      <div class="apt-card-body">
+        <div class="qty-grid">
+          <div>
+            <div class="inp-label">Qtde Produzida ✱</div>
+            <input type="number" class="inp-lg" id="qtde-prod" placeholder="0" min="0" oninput="validateQty()">
+            <div class="inp-unit">kg</div>
+          </div>
+          <div>
+            <div class="inp-label">Qtde Refugo</div>
+            <input type="number" class="inp-lg" id="qtde-ref" placeholder="0" min="0" oninput="validateQty();checkRefugo()">
+            <div class="inp-unit">kg</div>
+          </div>
+          <div>
+            <div class="inp-label">Qtde Retrabalho</div>
+            <input type="number" class="inp-lg" placeholder="0" min="0">
+            <div class="inp-unit">kg</div>
+          </div>
+        </div>
+        <!-- refuge type — hidden until refugo > 0 -->
+        <div id="defect-row" style="display:none;margin-top:14px;border-top:1px solid var(--c-border);padding-top:14px">
+          <div class="inp-label" style="text-align:left;margin-bottom:6px;color:var(--c-red)">⚠ Tipo de Defeito (obrigatório quando há refugo)</div>
+          <div class="defect-row">
+            <select class="inp-lg" style="flex:1;font-size:14px;text-align:left;padding:0 14px">
+              <option value="">Selecione o tipo de defeito…</option>
+              <option>SEG — Segregação central</option>
+              <option>TRI — Trinca superficial</option>
+              <option>INC — Inclusão não-metálica</option>
+              <option>QUI — Composição química fora</option>
+              <option>DIM — Dimensional fora</option>
+            </select>
+          </div>
+        </div>
+        <!-- warning when over limit -->
+        <div id="qty-warn" style="display:none;margin-top:10px;background:var(--c-warn-lt);border:1px solid rgba(212,172,58,.4);border-radius:6px;padding:10px 14px;font-size:12px;color:var(--c-warn)">
+          ⚠ Quantidade ultrapassa o saldo planejado (22.500 kg). Registre a justificativa nas observações.
+        </div>
+      </div>
+    </div>
+
+    <!-- quality params card -->
+    <div class="apt-card">
+      <div class="apt-card-header">
+        <span>🔬</span>
+        <span class="apt-card-title">Parâmetros de Qualidade</span>
+        <span style="margin-left:auto;font-size:10px;color:var(--c-red)">✱ obrigatórios</span>
+      </div>
+      <div class="apt-card-body">
+        <div class="param-grid">
+          <div class="param-field">
+            <div class="inp-label">Temp. Vazamento (°C) ✱</div>
+            <input type="number" class="inp-lg" placeholder="ex: 1600" id="p-temp" oninput="checkParam('p-temp',1580,1620,'ps-temp')">
+            <div class="param-range"><span>Mín: 1580°C</span><span>Máx: 1620°C</span></div>
+            <div class="param-status" id="ps-temp"></div>
+          </div>
+          <div class="param-field">
+            <div class="inp-label">%C — Carbono ✱</div>
+            <input type="number" class="inp-lg" step="0.01" placeholder="ex: 0.20" id="p-c" oninput="checkParam('p-c',0.18,0.23,'ps-c')">
+            <div class="param-range"><span>Mín: 0,18%</span><span>Máx: 0,23%</span></div>
+            <div class="param-status" id="ps-c"></div>
+          </div>
+          <div class="param-field">
+            <div class="inp-label">%Mn — Manganês ✱</div>
+            <input type="number" class="inp-lg" step="0.01" placeholder="ex: 0.45" id="p-mn" oninput="checkParam('p-mn',0.30,0.60,'ps-mn')">
+            <div class="param-range"><span>Mín: 0,30%</span><span>Máx: 0,60%</span></div>
+            <div class="param-status" id="ps-mn"></div>
+          </div>
+          <div class="param-field">
+            <div class="inp-label">%S — Enxofre (máx)</div>
+            <input type="number" class="inp-lg" step="0.001" placeholder="ex: 0.030" id="p-s" oninput="checkParam('p-s',0,0.05,'ps-s')">
+            <div class="param-range"><span></span><span>Máx: 0,050%</span></div>
+            <div class="param-status" id="ps-s"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- observacoes -->
+    <div class="apt-card">
+      <div class="apt-card-header">
+        <span>💬</span>
+        <span class="apt-card-title">Observações</span>
+      </div>
+      <div class="apt-card-body">
+        <textarea class="inp-lg" rows="3" placeholder="Anotações sobre esta operação…" style="height:auto;padding:12px 14px;font-size:13px;text-align:left;font-weight:normal;resize:none;width:100%"></textarea>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ── FOOTER BAR ─────────────────────────────────────────────── -->
+  <footer class="footer-bar">
+    <button class="btn-apt btn-apt-warn" onclick="openPause()">
+      <span class="btn-ico">⏸</span> Registrar Parada
+    </button>
+    <div style="flex:1"></div>
+    <button class="btn-apt btn-apt-ghost" onclick="showToast('Apontamento cancelado.','info')">
+      Cancelar
+    </button>
+    <button class="btn-apt btn-apt-primary" onclick="saveApt()">
+      <span class="btn-ico">✍</span> Registrar Apontamento
+    </button>
+    <button class="btn-apt btn-apt-success btn-apt-lg" onclick="finalizeOp()">
+      <span class="btn-ico">✔</span> Finalizar Operação
+    </button>
+  </footer>
+
+</div><!-- /screen -->
+
+<!-- ── MODAL: REGISTRAR PARADA ──────────────────────────────── -->
+<div class="overlay" id="modal-pause" style="display:none" onclick="if(event.target===this)closeModal('modal-pause')">
+  <div class="modal-apt" onclick="event.stopPropagation()">
+    <div class="modal-apt-header">
+      <span style="font-size:20px">⏸</span>
+      <div class="modal-apt-title">Registrar Parada</div>
+    </div>
+    <div class="modal-apt-body">
+      <div style="font-size:12px;color:var(--c-text-3);margin-bottom:14px">Selecione o motivo da parada:</div>
+      <div class="modal-pause-list">
+        <div class="pause-option" onclick="selectPause(this)">
+          <div>
+            <div class="pause-code">MP01</div>
+            <div class="pause-desc">Falha elétrica — forno</div>
+            <div class="pause-cat">Disponibilidade · Impacta OEE</div>
+          </div>
+        </div>
+        <div class="pause-option" onclick="selectPause(this)">
+          <div>
+            <div class="pause-code">MP02</div>
+            <div class="pause-desc">Troca de eletrodo</div>
+            <div class="pause-cat">Disponibilidade · Impacta OEE</div>
+          </div>
+        </div>
+        <div class="pause-option" onclick="selectPause(this)">
+          <div>
+            <div class="pause-code">MP03</div>
+            <div class="pause-desc">Falta de sucata / material</div>
+            <div class="pause-cat">Disponibilidade · Impacta OEE</div>
+          </div>
+        </div>
+        <div class="pause-option" onclick="selectPause(this)">
+          <div>
+            <div class="pause-code">MP05</div>
+            <div class="pause-desc">Manutenção preventiva programada</div>
+            <div class="pause-cat">Planejada · Não impacta OEE</div>
+          </div>
+        </div>
+        <div class="pause-option" onclick="selectPause(this)">
+          <div>
+            <div class="pause-code">MP06</div>
+            <div class="pause-desc">Intervalo / Refeição</div>
+            <div class="pause-cat">Planejada · Não impacta OEE</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-apt-footer">
+      <button class="btn-apt btn-apt-ghost" onclick="closeModal('modal-pause')">Cancelar</button>
+      <button class="btn-apt btn-apt-danger" id="btn-confirm-pause" style="opacity:.4;pointer-events:none" onclick="confirmPause()">
+        ⏸ Iniciar Parada
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── MODAL: FINALIZAR OPERAÇÃO ─────────────────────────────── -->
+<div class="overlay" id="modal-finalize" style="display:none" onclick="if(event.target===this)closeModal('modal-finalize')">
+  <div class="modal-apt" onclick="event.stopPropagation()">
+    <div class="modal-apt-header">
+      <span style="font-size:20px">✔</span>
+      <div class="modal-apt-title">Finalizar Operação</div>
+    </div>
+    <div class="modal-apt-body">
+      <div style="background:rgba(61,170,114,.1);border:1px solid rgba(61,170,114,.3);border-radius:var(--radius);padding:14px;margin-bottom:14px">
+        <div style="font-size:13px;font-weight:bold;color:var(--c-green)">Op. 20 — Refino na Panela</div>
+        <div style="font-size:12px;color:var(--c-text-3);margin-top:4px">Início: 09:18 · Tempo total: 01:24:32</div>
+      </div>
+      <div style="font-size:13px;color:var(--c-text-2)">Confirma o encerramento desta operação?<br>
+        O apontamento com os dados preenchidos será registrado automaticamente.</div>
+    </div>
+    <div class="modal-apt-footer">
+      <button class="btn-apt btn-apt-ghost" onclick="closeModal('modal-finalize')">Voltar</button>
+      <button class="btn-apt btn-apt-success" onclick="confirmFinalize()">✔ Confirmar Finalização</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── TOASTS ─────────────────────────────────────────────────── -->
+<div class="toast-area" id="toast-area"></div>
+
+<script>
+document.getElementById('logo-img').src = 'data:image/jpeg;base64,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';
+
+// clock
+function updateClock() {
+  const n = new Date();
+  document.getElementById('clock').textContent = n.toLocaleTimeString('pt-BR');
+  document.getElementById('dateh').textContent = n.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short'});
+}
+setInterval(updateClock, 1000); updateClock();
+
+// elapsed timer
+let sec = 5072;
+function updateElapsed() {
+  sec++;
+  const h = String(Math.floor(sec/3600)).padStart(2,'0');
+  const m = String(Math.floor((sec%3600)/60)).padStart(2,'0');
+  const s = String(sec%60).padStart(2,'0');
+  const el = document.getElementById('elapsed');
+  if (el) el.textContent = `${h}:${m}:${s}`;
+}
+setInterval(updateElapsed, 1000);
+
+// modal
+function openModal(id)  { document.getElementById(id).style.display = 'flex'; }
+function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+// pause selection
+function openPause() { openModal('modal-pause'); }
+let pauseSelected = false;
+function selectPause(el) {
+  document.querySelectorAll('.pause-option').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+  const btn = document.getElementById('btn-confirm-pause');
+  btn.style.opacity = '1'; btn.style.pointerEvents = '';
+  pauseSelected = true;
+}
+function confirmPause() {
+  closeModal('modal-pause');
+  showToast('Parada registrada. Timer iniciado.','danger');
+}
+
+// finalize
+function finalizeOp() { openModal('modal-finalize'); }
+function confirmFinalize() {
+  closeModal('modal-finalize');
+  showToast('Operação 20 finalizada. Apontamento registrado.','success');
+}
+
+// save apontamento
+function saveApt() {
+  const prod = parseFloat(document.getElementById('qtde-prod').value)||0;
+  if (prod <= 0) {
+    showToast('Informe a quantidade produzida.','danger');
+    document.getElementById('qtde-prod').focus();
+    return;
+  }
+  const ref  = parseFloat(document.getElementById('qtde-ref').value)||0;
+  if (ref > 0 && document.querySelector('#defect-row select').value === '') {
+    showToast('Informe o tipo de defeito para o refugo.','danger');
+    return;
+  }
+  showToast(`Apontamento registrado: ${prod.toLocaleString('pt-BR')} kg produzidos.`,'success');
+  document.getElementById('qtde-prod').value = '';
+  document.getElementById('qtde-ref').value  = '';
+  checkRefugo();
+}
+
+// validate qty
+function validateQty() {
+  const prod = parseFloat(document.getElementById('qtde-prod').value)||0;
+  const warn = document.getElementById('qty-warn');
+  warn.style.display = prod > 22500 ? 'block' : 'none';
+}
+
+// show/hide defect row
+function checkRefugo() {
+  const ref = parseFloat(document.getElementById('qtde-ref').value)||0;
+  document.getElementById('defect-row').style.display = ref > 0 ? 'block' : 'none';
+}
+
+// param validation
+function checkParam(inputId, min, max, statusId) {
+  const v = parseFloat(document.getElementById(inputId).value);
+  const bar = document.getElementById(statusId);
+  if (isNaN(v)) { bar.className = 'param-status'; return; }
+  if (v < min || v > max) bar.className = 'param-status err';
+  else if (v < min*1.02 || v > max*0.98) bar.className = 'param-status warn';
+  else bar.className = 'param-status';
+}
+
+// toast
+function showToast(msg, type='info') {
+  const area = document.getElementById('toast-area');
+  const t = document.createElement('div');
+  t.className = `toast toast-${type}`;
+  const ico = type==='success' ? '✔' : type==='danger' ? '✘' : 'ℹ';
+  t.innerHTML = `<span style="font-size:16px">${ico}</span> ${msg}`;
+  area.appendChild(t);
+  setTimeout(() => { t.style.transition='opacity .3s'; t.style.opacity='0'; }, 3000);
+  setTimeout(() => t.remove(), 3350);
+}
+</script>
+</body>
+</html>

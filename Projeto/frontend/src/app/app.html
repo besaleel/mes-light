@@ -1,0 +1,11 @@
+<div class="layout">
+  <app-sidebar [collapsed]="sidebarCollapsed()" (toggleSidebar)="onToggleSidebar()" />
+  <div class="main">
+    <app-header />
+    <div class="page-body">
+      <router-outlet />
+    </div>
+  </div>
+</div>
+<app-confirm-dialog />
+<div class="toast-area" id="toast-area"></div>
