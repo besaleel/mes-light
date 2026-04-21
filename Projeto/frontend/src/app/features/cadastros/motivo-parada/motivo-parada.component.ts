@@ -143,7 +143,7 @@ interface MotivoParada {
       </div>
     }
   `,
-  styles: [`:host { display: block; }`]
+  styles: [`:host { display: block; } .modal { overflow: visible; } .modal-body { overflow: visible; } .modal-footer { position: relative; z-index: 0; }`]
 })
 export class MotivoParadaComponent implements OnInit {
   private api = inject(ApiService);
@@ -183,7 +183,7 @@ export class MotivoParadaComponent implements OnInit {
   editing = false;
   editId = 0;
 
-  categorias = ['DISPONIBILIDADE', 'PERFORMANCE', 'QUALIDADE'];
+  categorias = ['DISPONIBILIDADE', 'DESEMPENHO', 'PLANEJADA', 'QUALIDADE'];
 
   form: FormGroup = this.fb.group({
     codigo: ['', Validators.required],

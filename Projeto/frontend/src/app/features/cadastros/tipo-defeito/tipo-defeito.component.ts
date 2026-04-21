@@ -173,7 +173,7 @@ export class TipoDefeitoComponent implements OnInit {
   editing = false;
   editId = 0;
 
-  classificacoes = ['REFUGO', 'RETRABALHO'];
+  classificacoes = ['REFUGO', 'RETRABALHO', 'QUIMICO'];
 
   form: FormGroup = this.fb.group({
     codigo: ['', Validators.required],
