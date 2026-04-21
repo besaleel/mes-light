@@ -99,6 +99,8 @@ export class SidebarComponent {
         { label: 'Apontamento', icon: '✍️', route: '/execucao/apontamento' },
         { label: 'Parada', icon: '⏸️', route: '/execucao/parada-producao' },
         { label: 'Estoque', icon: '📦', route: '/execucao/estoque-producao' },
+        { label: 'Explosão OV→OP', icon: '💥', route: '/execucao/explosao' },
+        { label: 'Totem Apontam.', icon: '📱', route: '/execucao/apontamento-totem' },
       ]
     }
   ];

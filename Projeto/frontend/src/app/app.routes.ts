@@ -43,6 +43,8 @@ export const routes: Routes = [
       { path: 'apontamento', loadComponent: () => import('./features/execucao/apontamento/apontamento.component').then(m => m.ApontamentoComponent) },
       { path: 'parada-producao', loadComponent: () => import('./features/execucao/parada-producao/parada-producao.component').then(m => m.ParadaProducaoComponent) },
       { path: 'estoque-producao', loadComponent: () => import('./features/execucao/estoque-producao/estoque-producao.component').then(m => m.EstoqueProducaoComponent) },
+      { path: 'explosao', loadComponent: () => import('./features/execucao/explosao/explosao.component').then(m => m.ExplosaoComponent) },
+      { path: 'apontamento-totem', loadComponent: () => import('./features/execucao/apontamento-totem/apontamento-totem.component').then(m => m.ApontamentoTotemComponent) },
     ]
   },
   { path: '**', redirectTo: 'cadastros/unidade-medida' }

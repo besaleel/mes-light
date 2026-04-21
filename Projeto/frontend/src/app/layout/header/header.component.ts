@@ -54,6 +54,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
     '/execucao/apontamento': 'Apontamentos',
     '/execucao/parada-producao': 'Paradas de Produção',
     '/execucao/estoque-producao': 'Estoque de Produção',
+    '/execucao/explosao': 'Explosão OV → OP',
+    '/execucao/apontamento-totem': 'Apontamento de Produção (Totem)',
   };
 
   constructor(private router: Router) {}
