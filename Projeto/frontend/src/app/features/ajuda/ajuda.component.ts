@@ -1,4 +1,5 @@
 import { Component, signal } from '@angular/core';
+import { HELP_CONTENT } from './help-content';
 
 interface HelpSection {
   id: string;
@@ -6,6 +7,7 @@ interface HelpSection {
   title: string;
   description: string;
   documented: boolean;
+  content?: string;
 }
 
 @Component({
@@ -63,10 +65,8 @@ interface HelpSection {
               <p class="help-article-desc">{{ s.description }}</p>
             </div>
 
-            @if (s.documented) {
-              <div class="help-article-body">
-                <p>Conteúdo da documentação será adicionado na próxima sprint.</p>
-              </div>
+            @if (s.documented && s.content) {
+              <div class="help-article-body" [innerHTML]="s.content"></div>
             } @else {
               <div class="help-empty">
                 <div class="help-empty-icon">📝</div>
@@ -279,6 +279,56 @@ interface HelpSection {
       font-size: 13px; line-height: 1.7;
       color: var(--c-text-2);
     }
+    .help-article-body h3 {
+      font-size: 14px; font-weight: bold;
+      color: var(--c-text);
+      margin: 20px 0 8px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--c-border);
+    }
+    .help-article-body h3:first-child { margin-top: 0; }
+    .help-article-body p {
+      margin: 6px 0 10px;
+    }
+    .help-article-body table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 16px;
+      font-size: 12px;
+    }
+    .help-article-body th {
+      background: #FAF6F3;
+      text-align: left;
+      padding: 8px 10px;
+      border: 1px solid var(--c-border);
+      font-weight: bold;
+      font-size: 11px;
+      color: var(--c-text);
+      white-space: nowrap;
+    }
+    .help-article-body td {
+      padding: 6px 10px;
+      border: 1px solid var(--c-border);
+      vertical-align: top;
+    }
+    .help-article-body ul, .help-article-body ol {
+      margin: 6px 0 12px;
+      padding-left: 20px;
+    }
+    .help-article-body li {
+      margin-bottom: 4px;
+    }
+    .help-article-body code {
+      background: #FAF6F3;
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-family: 'Consolas', monospace;
+      font-size: 11px;
+      color: var(--c-terra-dk);
+    }
+    .help-article-body strong {
+      color: var(--c-text);
+    }
   `]
 })
 export class AjudaComponent {
@@ -287,43 +337,43 @@ export class AjudaComponent {
 
   sections: HelpSection[] = [
     // Cadastros
-    { id: 'unidade-medida', category: 'Cadastros', title: 'Unidade de Medida', description: 'Tabela base de unidades (KG, TON, UN). Primeiro cadastro obrigatório.', documented: false },
-    { id: 'tipo-produto', category: 'Cadastros', title: 'Tipo de Produto', description: 'Classificação dos produtos siderúrgicos.', documented: false },
-    { id: 'tipo-equipamento', category: 'Cadastros', title: 'Tipo de Equipamento', description: 'Categorias de máquinas e recursos produtivos.', documented: false },
-    { id: 'turno', category: 'Cadastros', title: 'Turnos', description: 'Horários de trabalho. Operação contínua 24h em três turnos.', documented: false },
-    { id: 'tipo-defeito', category: 'Cadastros', title: 'Tipos de Defeito', description: 'Classificação de refugo e não-conformidade.', documented: false },
-    { id: 'motivo-parada', category: 'Cadastros', title: 'Motivos de Parada', description: 'Classificação OEE de paradas de produção.', documented: false },
-    { id: 'familia-liga', category: 'Cadastros', title: 'Família de Liga', description: 'Famílias metalúrgicas, setup de troca e campaign.', documented: false },
-    { id: 'compatibilidade', category: 'Cadastros', title: 'Compatibilidade Famílias', description: 'Matriz de custo de transição entre famílias de liga.', documented: false },
-    { id: 'usuarios', category: 'Cadastros', title: 'Usuários', description: 'Login de rede e perfil de acesso.', documented: false },
-    { id: 'produto', category: 'Cadastros', title: 'Produto / Liga de Aço', description: 'Cadastro mestre com política de lote inline.', documented: false },
-    { id: 'insumo', category: 'Cadastros', title: 'Insumos', description: 'Matéria-prima: sucata, ferro-gusa, ferro-ligas, escorificantes.', documented: false },
-    { id: 'equipamento', category: 'Cadastros', title: 'Equipamentos', description: 'Máquinas e recursos com atributos dinâmicos.', documented: false },
-    { id: 'operador', category: 'Cadastros', title: 'Operadores', description: 'Colaboradores do chão de fábrica.', documented: false },
-    { id: 'roteiro-producao', category: 'Cadastros', title: 'Roteiro de Produção', description: 'Etapas do processo produtivo com parâmetros de qualidade.', documented: false },
-    { id: 'lista-materiais', category: 'Cadastros', title: 'Lista de Materiais (BOM)', description: 'Bill of Materials versionada por produto.', documented: false },
-    { id: 'operacao-roteiro', category: 'Cadastros', title: 'Operações do Roteiro', description: 'Sequência de operações do processo produtivo.', documented: false },
-    { id: 'produto-regra', category: 'Cadastros', title: 'Regras do Produto', description: 'Regras parametrizáveis por produto (explosão/apontamento).', documented: false },
-    { id: 'equip-atributo', category: 'Cadastros', title: 'Atributos de Equipamento', description: 'Atributos dinâmicos por equipamento.', documented: false },
-    { id: 'lista-materiais-item', category: 'Cadastros', title: 'Itens da Lista de Materiais', description: 'Componentes e insumos da BOM.', documented: false },
-    { id: 'parametro-qualidade', category: 'Cadastros', title: 'Parâmetros de Qualidade', description: 'Specs de controle por operação do roteiro.', documented: false },
+    { id: 'unidade-medida', category: 'Cadastros', title: 'Unidade de Medida', description: 'Tabela base de unidades (KG, TON, UN). Primeiro cadastro obrigatório.', documented: true, content: HELP_CONTENT['unidade-medida'] },
+    { id: 'tipo-produto', category: 'Cadastros', title: 'Tipo de Produto', description: 'Classificação dos produtos siderúrgicos.', documented: true, content: HELP_CONTENT['tipo-produto'] },
+    { id: 'tipo-equipamento', category: 'Cadastros', title: 'Tipo de Equipamento', description: 'Categorias de máquinas e recursos produtivos.', documented: true, content: HELP_CONTENT['tipo-equipamento'] },
+    { id: 'turno', category: 'Cadastros', title: 'Turnos', description: 'Horários de trabalho. Operação contínua 24h em três turnos.', documented: true, content: HELP_CONTENT['turno'] },
+    { id: 'tipo-defeito', category: 'Cadastros', title: 'Tipos de Defeito', description: 'Classificação de refugo e não-conformidade.', documented: true, content: HELP_CONTENT['tipo-defeito'] },
+    { id: 'motivo-parada', category: 'Cadastros', title: 'Motivos de Parada', description: 'Classificação OEE de paradas de produção.', documented: true, content: HELP_CONTENT['motivo-parada'] },
+    { id: 'familia-liga', category: 'Cadastros', title: 'Família de Liga', description: 'Famílias metalúrgicas, setup de troca e campaign.', documented: true, content: HELP_CONTENT['familia-liga'] },
+    { id: 'compatibilidade', category: 'Cadastros', title: 'Compatibilidade Famílias', description: 'Matriz de custo de transição entre famílias de liga.', documented: true, content: HELP_CONTENT['compatibilidade'] },
+    { id: 'usuarios', category: 'Cadastros', title: 'Usuários', description: 'Login de rede e perfil de acesso.', documented: true, content: HELP_CONTENT['usuarios'] },
+    { id: 'produto', category: 'Cadastros', title: 'Produto / Liga de Aço', description: 'Cadastro mestre com política de lote inline.', documented: true, content: HELP_CONTENT['produto'] },
+    { id: 'insumo', category: 'Cadastros', title: 'Insumos', description: 'Matéria-prima: sucata, ferro-gusa, ferro-ligas, escorificantes.', documented: true, content: HELP_CONTENT['insumo'] },
+    { id: 'equipamento', category: 'Cadastros', title: 'Equipamentos', description: 'Máquinas e recursos com atributos dinâmicos.', documented: true, content: HELP_CONTENT['equipamento'] },
+    { id: 'operador', category: 'Cadastros', title: 'Operadores', description: 'Colaboradores do chão de fábrica.', documented: true, content: HELP_CONTENT['operador'] },
+    { id: 'roteiro-producao', category: 'Cadastros', title: 'Roteiro de Produção', description: 'Etapas do processo produtivo com parâmetros de qualidade.', documented: true, content: HELP_CONTENT['roteiro-producao'] },
+    { id: 'lista-materiais', category: 'Cadastros', title: 'Lista de Materiais (BOM)', description: 'Bill of Materials versionada por produto.', documented: true, content: HELP_CONTENT['lista-materiais'] },
+    { id: 'operacao-roteiro', category: 'Cadastros', title: 'Operações do Roteiro', description: 'Sequência de operações do processo produtivo.', documented: true, content: HELP_CONTENT['operacao-roteiro'] },
+    { id: 'produto-regra', category: 'Cadastros', title: 'Regras do Produto', description: 'Regras parametrizáveis por produto (explosão/apontamento).', documented: true, content: HELP_CONTENT['produto-regra'] },
+    { id: 'equip-atributo', category: 'Cadastros', title: 'Atributos de Equipamento', description: 'Atributos dinâmicos por equipamento.', documented: true, content: HELP_CONTENT['equip-atributo'] },
+    { id: 'lista-materiais-item', category: 'Cadastros', title: 'Itens da Lista de Materiais', description: 'Componentes e insumos da BOM.', documented: true, content: HELP_CONTENT['lista-materiais-item'] },
+    { id: 'parametro-qualidade', category: 'Cadastros', title: 'Parâmetros de Qualidade', description: 'Specs de controle por operação do roteiro.', documented: true, content: HELP_CONTENT['parametro-qualidade'] },
 
     // Produção
-    { id: 'gantt', category: 'Produção', title: 'Gantt de Produção (Home)', description: 'Acompanhamento visual de OPs com barras CSS por status.', documented: false },
-    { id: 'sequenciador', category: 'Produção', title: 'Sequenciador', description: 'Kanban por equipamento com custo de transição entre famílias.', documented: false },
-    { id: 'dashboard-oee', category: 'Produção', title: 'Dashboard OEE', description: 'Indicadores OEE (D×P×Q), Pareto de paradas, produção por turno.', documented: false },
-    { id: 'calendario', category: 'Produção', title: 'Calendário de Produção', description: 'Feriados, manutenções e paradas programadas.', documented: false },
+    { id: 'gantt', category: 'Produção', title: 'Gantt de Produção (Home)', description: 'Acompanhamento visual de OPs com barras CSS por status.', documented: true, content: HELP_CONTENT['gantt'] },
+    { id: 'sequenciador', category: 'Produção', title: 'Sequenciador', description: 'Kanban por equipamento com custo de transição entre famílias.', documented: true, content: HELP_CONTENT['sequenciador'] },
+    { id: 'dashboard-oee', category: 'Produção', title: 'Dashboard OEE', description: 'Indicadores OEE (D×P×Q), Pareto de paradas, produção por turno.', documented: true, content: HELP_CONTENT['dashboard-oee'] },
+    { id: 'calendario', category: 'Produção', title: 'Calendário de Produção', description: 'Feriados, manutenções e paradas programadas.', documented: true, content: HELP_CONTENT['calendario'] },
 
     // Execução
-    { id: 'ordem-venda', category: 'Execução', title: 'Ordens de Venda', description: 'Pedidos comerciais em kg por liga de aço.', documented: false },
-    { id: 'ordem-producao', category: 'Execução', title: 'Ordens de Produção', description: 'Gestão de OPs com ciclo de vida PLANEJADA→CONCLUÍDA.', documented: false },
-    { id: 'op-ov-link', category: 'Execução', title: 'Vínculo OP×OV', description: 'Rastreabilidade N:N entre OPs e OVs (campaign).', documented: false },
-    { id: 'op-operacao', category: 'Execução', title: 'Operações da OP', description: 'Snapshot das operações do roteiro na OP.', documented: false },
-    { id: 'apontamento', category: 'Execução', title: 'Apontamento', description: 'Registro de produção com parâmetros de qualidade.', documented: false },
-    { id: 'parada-producao', category: 'Execução', title: 'Paradas de Produção', description: 'Registro de paradas com categoria OEE.', documented: false },
-    { id: 'estoque-producao', category: 'Execução', title: 'Estoque de Produção', description: 'Saldo calculado por movimentos (ENTRADA/SAÍDA/AJUSTE).', documented: false },
-    { id: 'explosao', category: 'Execução', title: 'Explosão OV→OP', description: 'Wizard 4 etapas: fragmentação por política de lote + campaign.', documented: false },
-    { id: 'apontamento-totem', category: 'Execução', title: 'Apontamento Totem', description: 'Tela full-screen touch para chão de fábrica.', documented: false },
+    { id: 'ordem-venda', category: 'Execução', title: 'Ordens de Venda', description: 'Pedidos comerciais em kg por liga de aço.', documented: true, content: HELP_CONTENT['ordem-venda'] },
+    { id: 'ordem-producao', category: 'Execução', title: 'Ordens de Produção', description: 'Gestão de OPs com ciclo de vida PLANEJADA→CONCLUÍDA.', documented: true, content: HELP_CONTENT['ordem-producao'] },
+    { id: 'op-ov-link', category: 'Execução', title: 'Vínculo OP×OV', description: 'Rastreabilidade N:N entre OPs e OVs (campaign).', documented: true, content: HELP_CONTENT['op-ov-link'] },
+    { id: 'op-operacao', category: 'Execução', title: 'Operações da OP', description: 'Snapshot das operações do roteiro na OP.', documented: true, content: HELP_CONTENT['op-operacao'] },
+    { id: 'apontamento', category: 'Execução', title: 'Apontamento', description: 'Registro de produção com parâmetros de qualidade.', documented: true, content: HELP_CONTENT['apontamento'] },
+    { id: 'parada-producao', category: 'Execução', title: 'Paradas de Produção', description: 'Registro de paradas com categoria OEE.', documented: true, content: HELP_CONTENT['parada-producao'] },
+    { id: 'estoque-producao', category: 'Execução', title: 'Estoque de Produção', description: 'Saldo calculado por movimentos (ENTRADA/SAÍDA/AJUSTE).', documented: true, content: HELP_CONTENT['estoque-producao'] },
+    { id: 'explosao', category: 'Execução', title: 'Explosão OV→OP', description: 'Wizard 4 etapas: fragmentação por política de lote + campaign.', documented: true, content: HELP_CONTENT['explosao'] },
+    { id: 'apontamento-totem', category: 'Execução', title: 'Apontamento Totem', description: 'Tela full-screen touch para chão de fábrica.', documented: true, content: HELP_CONTENT['apontamento-totem'] },
   ];
 
   categories = signal(['Cadastros', 'Produção', 'Execução']);

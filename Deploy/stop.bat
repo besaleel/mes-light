@@ -2,7 +2,7 @@
 REM ============================================================
 REM  MES Light - Parar Todos os Servicos (Backend + Frontend)
 REM ============================================================
-setlocal
+setlocal EnableDelayedExpansion
 
 echo.
 echo ============================================================
@@ -13,32 +13,36 @@ echo.
 
 set FOUND=0
 
-REM -- Parar Backend pelo titulo da janela
-for /F "tokens=2" %%P in ('tasklist /V /FI "WINDOWTITLE eq MES Light API" /FO LIST 2^>NUL ^| find /I "PID:"') do (
-    echo [INFO] Encerrando Backend (PID %%P) ...
-    taskkill /PID %%P /F >NUL 2>&1
-    set FOUND=1
+REM -- Parar Backend na porta 5000
+echo [INFO] Procurando processo na porta 5000 (Backend)...
+for /F "tokens=5" %%P in ('netstat -aon 2^>NUL ^| findstr ":5000.*LISTENING"') do (
+    if not "%%P"=="0" (
+        echo [INFO] Encerrando Backend PID %%P ...
+        taskkill /PID %%P /T /F >NUL 2>&1
+        set FOUND=1
+    )
 )
 
-REM -- Fallback: procurar por MesLight.Api.dll nos processos dotnet
-for /F "tokens=2 delims=," %%P in ('wmic process where "CommandLine like '%%MesLight.Api.dll%%'" get ProcessId /format:csv 2^>NUL ^| find /I ","') do (
-    echo [INFO] Encerrando dotnet MesLight.Api (PID %%P) ...
-    taskkill /PID %%P /F >NUL 2>&1
-    set FOUND=1
-)
-
-REM -- Parar Frontend pelo titulo da janela
-for /F "tokens=2" %%P in ('tasklist /V /FI "WINDOWTITLE eq MES Light Frontend" /FO LIST 2^>NUL ^| find /I "PID:"') do (
-    echo [INFO] Encerrando Frontend (PID %%P) ...
-    taskkill /PID %%P /T /F >NUL 2>&1
-    set FOUND=1
-)
-
-REM -- Fallback: matar ng serve na porta 4200
+REM -- Parar Frontend na porta 4200
+echo [INFO] Procurando processo na porta 4200 (Frontend)...
 for /F "tokens=5" %%P in ('netstat -aon 2^>NUL ^| findstr ":4200.*LISTENING"') do (
-    echo [INFO] Encerrando processo na porta 4200 (PID %%P) ...
-    taskkill /PID %%P /T /F >NUL 2>&1
-    set FOUND=1
+    if not "%%P"=="0" (
+        echo [INFO] Encerrando Frontend PID %%P ...
+        taskkill /PID %%P /T /F >NUL 2>&1
+        set FOUND=1
+    )
+)
+
+REM -- Fallback: matar qualquer processo dotnet com MesLight
+echo [INFO] Verificando processos dotnet residuais...
+for /F "tokens=2 delims=," %%P in ('tasklist /FI "IMAGENAME eq dotnet.exe" /FO CSV /NH 2^>NUL') do (
+    set "PID=%%~P"
+    wmic process where "ProcessId=!PID!" get CommandLine /format:list 2>NUL | findstr /I "MesLight" >NUL 2>&1
+    if not errorlevel 1 (
+        echo [INFO] Encerrando dotnet MesLight PID !PID! ...
+        taskkill /PID !PID! /T /F >NUL 2>&1
+        set FOUND=1
+    )
 )
 
 if %FOUND% equ 0 (
