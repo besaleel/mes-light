@@ -26,6 +26,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   private sub: Subscription | null = null;
 
   private titleMap: Record<string, string> = {
+    '/producao/gantt': 'Home',
     '/cadastros/unidade-medida': 'Unidades de Medida',
     '/cadastros/tipo-produto': 'Tipos de Produto',
     '/cadastros/tipo-equipamento': 'Tipos de Equipamento',
@@ -46,7 +47,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
     '/cadastros/equip-atributo': 'Atributos de Equipamento',
     '/cadastros/lista-materiais-item': 'Itens de Lista de Materiais',
     '/cadastros/parametro-qualidade': 'Parâmetros de Qualidade',
-    '/producao/gantt': 'Acompanhamento de Produção',
     '/producao/sequenciador': 'Sequenciador de Produção',
     '/producao/dashboard-oee': 'Dashboard OEE & Indicadores',
     '/producao/calendario': 'Calendário de Produção',

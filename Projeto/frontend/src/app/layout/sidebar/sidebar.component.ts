@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, input, output, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
 interface MenuItem {
@@ -16,30 +16,51 @@ interface MenuGroup {
   selector: 'app-sidebar',
   standalone: true,
   imports: [RouterLink, RouterLinkActive],
+  styles: [`
+    :host {
+      display: flex;
+      flex-direction: column;
+      background: var(--c-terra-dk);
+    }
+  `],
   template: `
     <aside class="sidebar" [class.collapsed]="collapsed()">
       <div class="sidebar-brand">
         <button class="sidebar-toggle" (click)="toggleSidebar.emit()" title="Menu">
           ☰
         </button>
-        <img src="logo.png" alt="MES Light" class="sidebar-logo">
+        <img src="icon.png" alt="MES Light" class="sidebar-logo">
         <div class="sidebar-brand-text">
           <span class="sidebar-brand-name">MES Light</span>
-          <span class="sidebar-brand-sub">Siderurgia · POC</span>
+          <span class="sidebar-brand-sub">Siderurgia</span>
         </div>
       </div>
 
-      @for (group of menuGroups; track group.label) {
-        <div class="sidebar-section">
-          <div class="sidebar-section-label">{{ group.label }}</div>
-          @for (item of group.items; track item.route) {
-            <a class="nav-item" [routerLink]="item.route" routerLinkActive="active" [title]="item.label">
-              <span class="nav-icon">{{ item.icon }}</span>
-              <span class="nav-label">{{ item.label }}</span>
-            </a>
-          }
-        </div>
-      }
+      <nav class="sidebar-nav">
+        <a class="nav-item nav-home" routerLink="/producao/gantt" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" title="Home">
+          <span class="nav-icon">🏠</span>
+          <span class="nav-label">Home</span>
+        </a>
+
+        @for (group of menuGroups; track group.label; let i = $index) {
+          <div class="sidebar-section">
+            <button class="sidebar-section-label" (click)="toggleGroup(i)" [attr.aria-expanded]="isExpanded(i)">
+              <span class="section-text">{{ group.label }}</span>
+              <span class="section-chevron" [class.rotated]="isExpanded(i)">›</span>
+            </button>
+            @if (isExpanded(i)) {
+              <div class="sidebar-section-items">
+                @for (item of group.items; track item.route) {
+                  <a class="nav-item" [routerLink]="item.route" routerLinkActive="active" [title]="item.label">
+                    <span class="nav-icon">{{ item.icon }}</span>
+                    <span class="nav-label">{{ item.label }}</span>
+                  </a>
+                }
+              </div>
+            }
+          </div>
+        }
+      </nav>
 
       <div class="sidebar-footer">
         <div class="user-chip">
@@ -56,6 +77,24 @@ interface MenuGroup {
 export class SidebarComponent {
   collapsed = input(false);
   toggleSidebar = output();
+
+  expandedGroups = signal<Set<number>>(new Set());
+
+  toggleGroup(index: number) {
+    this.expandedGroups.update(set => {
+      const next = new Set(set);
+      if (next.has(index)) {
+        next.delete(index);
+      } else {
+        next.add(index);
+      }
+      return next;
+    });
+  }
+
+  isExpanded(index: number): boolean {
+    return this.expandedGroups().has(index);
+  }
 
   menuGroups: MenuGroup[] = [
     {
