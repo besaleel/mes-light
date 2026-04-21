@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Sprint 9 — Importação de OVs</title>
+<style>
+  body { font-family: 'Segoe UI', sans-serif; background: #f5f0ec; color: #333; padding: 40px; max-width: 900px; margin: 0 auto; }
+  h1 { color: #81655A; border-bottom: 3px solid #F1A029; padding-bottom: 8px; }
+  h2 { color: #81655A; margin-top: 32px; border-left: 4px solid #F1A029; padding-left: 12px; }
+  h3 { color: #555; margin-top: 20px; }
+  .badge { display: inline-block; font-size: 11px; font-weight: bold; padding: 3px 10px; border-radius: 4px; margin-right: 6px; }
+  .badge-csv { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; }
+  .badge-api { background: #e3f2fd; color: #1565c0; border: 1px solid #90caf9; }
+  .badge-front { background: #fff3e0; color: #e65100; border: 1px solid #ffcc80; }
+  .badge-back { background: #f3e5f5; color: #6a1b9a; border: 1px solid #ce93d8; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+  th { background: #81655A; color: white; padding: 8px 12px; text-align: left; font-size: 12px; }
+  td { padding: 8px 12px; border: 1px solid #ddd; font-size: 13px; }
+  tr:nth-child(even) td { background: #faf8f6; }
+  code { background: #f5f0ec; padding: 2px 6px; border-radius: 3px; font-size: 12px; color: #81655A; }
+  .card { background: white; border: 1px solid #ddd; border-radius: 8px; padding: 20px; margin: 12px 0; }
+  .flow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 12px 0; }
+  .flow-step { background: #81655A; color: white; padding: 6px 14px; border-radius: 4px; font-size: 12px; font-weight: bold; }
+  .flow-arrow { color: #F1A029; font-size: 18px; font-weight: bold; }
+  .csv-example { background: #1e1e1e; color: #d4d4d4; padding: 14px; border-radius: 6px; font-family: monospace; font-size: 12px; overflow-x: auto; white-space: pre; }
+  .csv-example .header { color: #569cd6; }
+  .csv-example .data { color: #ce9178; }
+  .check { color: #2e7d32; } .warn { color: #f57f17; } .err { color: #c62828; }
+</style>
+</head>
+<body>
+
+<h1>🏀 Sprint 9 — Importação de OVs (CSV + Web API)</h1>
+<p><strong>Objetivo:</strong> Criar mecanismo de integração para importar Ordens de Venda de sistemas externos, com duas modalidades mutuamente exclusivas e modal de resumo.</p>
+
+<h2>Fluxo Geral</h2>
+<div class="flow">
+  <span class="flow-step">Configurações</span>
+  <span class="flow-arrow">→</span>
+  <span class="flow-step">Escolhe CSV ou API</span>
+  <span class="flow-arrow">→</span>
+  <span class="flow-step">Salva Config</span>
+  <span class="flow-arrow">→</span>
+  <span class="flow-step">Ordens de Venda</span>
+  <span class="flow-arrow">→</span>
+  <span class="flow-step">[Importar novas OVs]</span>
+  <span class="flow-arrow">→</span>
+  <span class="flow-step">Modal Resumo</span>
+</div>
+
+<h2>Nova Tabela: <code>configuracao_integracao</code></h2>
+<table>
+  <tr><th>Coluna</th><th>Tipo</th><th>Descrição</th></tr>
+  <tr><td>id</td><td>int (PK)</td><td>Sempre 1 (singleton)</td></tr>
+  <tr><td>modalidade_ativa</td><td>varchar(10)</td><td>CSV, API ou NENHUMA</td></tr>
+  <tr><td>csv_formato_colunas</td><td>text</td><td>Referência de colunas (fixo)</td></tr>
+  <tr><td>api_url</td><td>varchar(500)</td><td>URL do endpoint externo</td></tr>
+  <tr><td>api_metodo</td><td>varchar(10)</td><td>GET ou POST</td></tr>
+  <tr><td>api_header_auth_tipo</td><td>varchar(20)</td><td>BEARER, API_KEY ou BASIC</td></tr>
+  <tr><td>api_header_auth_valor</td><td>varchar(500)</td><td>Token/chave de autenticação</td></tr>
+  <tr><td>api_body_params</td><td>text</td><td>JSON array [{chave, valor}]</td></tr>
+  <tr><td>atualizado_em</td><td>datetime</td><td>Última atualização</td></tr>
+</table>
+
+<h2>Tela de Configurações</h2>
+<div class="card">
+  <h3><span class="badge badge-csv">CSV</span> Importação por Arquivo CSV</h3>
+  <p>☑ Checkbox para ativar (desmarca API automaticamente)</p>
+  <p>Exibe formato fixo das colunas e exemplo de arquivo</p>
+</div>
+<div class="card">
+  <h3><span class="badge badge-api">API</span> Integração Web API</h3>
+  <p>☑ Checkbox para ativar (desmarca CSV automaticamente)</p>
+  <p>Campos: URL, Método (GET/POST), Tipo Auth, Token, Body Params dinâmicos (adicionar/remover chave-valor)</p>
+</div>
+
+<h2>Formato CSV Fixo</h2>
+<div class="csv-example">
+<span class="header">numero;produto_codigo;quantidade_kg;cliente_nome;cliente_cnpj;cliente_ref;data_emissao;data_entrega;observacoes</span>
+<span class="data">OV-2025-010;ACO-1020-LQ;50000;Gerdau S.A.;07.358.761/0001-69;PED-G-99001;2025-07-01;2025-08-15;Barras redondas</span>
+<span class="data">OV-2025-011;ACO-1045-LQ;35000;Usiminas;60.894.730/0001-05;OC-USI-3322;2025-07-03;2025-08-20;Chapas estruturais</span>
+</div>
+
+<h2>Modal de Resumo</h2>
+<table>
+  <tr><th>Indicador</th><th>Exemplo</th></tr>
+  <tr><td class="check">✅ Importadas</td><td>5 novas OVs inseridas</td></tr>
+  <tr><td class="warn">⚠️ Duplicadas</td><td>2 OVs já existiam (ignoradas)</td></tr>
+  <tr><td class="err">❌ Erros</td><td>1 erro: linha 4 — produto_codigo "XYZ" não encontrado</td></tr>
+</table>
+
+<h2>Endpoints Backend</h2>
+<table>
+  <tr><th>Método</th><th>Rota</th><th>Descrição</th></tr>
+  <tr><td>GET</td><td>/api/ConfiguracaoIntegracao</td><td>Retorna configuração singleton</td></tr>
+  <tr><td>PUT</td><td>/api/ConfiguracaoIntegracao</td><td>Salva/atualiza configuração</td></tr>
+  <tr><td>POST</td><td>/api/OrdemVenda/importar-csv</td><td>Upload multipart CSV</td></tr>
+  <tr><td>POST</td><td>/api/OrdemVenda/importar-api</td><td>Trigger fetch da API externa</td></tr>
+</table>
+
+<h2>Detecção de Duplicatas</h2>
+<p>Verificação pelo campo <code>numero</code> da OV. Se já existe no banco, a linha é contada como "duplicada" e ignorada.</p>
+
+<p style="text-align:right; color: #81655A; font-style: italic; margin-top: 40px;">— Jordan • Sprint 9</p>
+</body>
+</html>

@@ -22,6 +22,10 @@ builder.Services.AddControllers()
 builder.Services.AddSignalR();
 
 // CORS (Angular dev server + produção)
+// HttpClient para integração API externa
+builder.Services.AddHttpClient();
+
+// CORS (Angular dev server + produção)
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAngular", policy =>

@@ -45,6 +45,9 @@ public class MesLightDbContext : DbContext
     public DbSet<ParadaProducao> ParadasProducao => Set<ParadaProducao>();
     public DbSet<EstoqueProducao> EstoqueProducao => Set<EstoqueProducao>();
 
+    // Configuração
+    public DbSet<ConfiguracaoIntegracao> ConfiguracaoIntegracao => Set<ConfiguracaoIntegracao>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

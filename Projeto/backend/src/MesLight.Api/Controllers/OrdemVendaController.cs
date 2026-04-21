@@ -3,6 +3,10 @@ using Microsoft.EntityFrameworkCore;
 using MesLight.Api.Data;
 using MesLight.Api.DTOs;
 using MesLight.Api.Entities;
+using System.Globalization;
+using System.Net.Http.Headers;
+using System.Text;
+using System.Text.Json;
 
 namespace MesLight.Api.Controllers;
 
@@ -11,7 +15,12 @@ namespace MesLight.Api.Controllers;
 public class OrdemVendaController : ControllerBase
 {
     private readonly MesLightDbContext _db;
-    public OrdemVendaController(MesLightDbContext db) => _db = db;
+    private readonly IHttpClientFactory _httpFactory;
+    public OrdemVendaController(MesLightDbContext db, IHttpClientFactory httpFactory)
+    {
+        _db = db;
+        _httpFactory = httpFactory;
+    }
 
     [HttpGet]
     public async Task<ActionResult<IEnumerable<OrdemVendaDto>>> GetAll([FromQuery] string? status)
@@ -93,5 +102,242 @@ public class OrdemVendaController : ControllerBase
         _db.OrdensVenda.Remove(e);
         await _db.SaveChangesAsync();
         return NoContent();
+    }
+
+    // ── IMPORTAÇÃO CSV ────────────────────────────────────────────
+    [HttpPost("importar-csv")]
+    [RequestSizeLimit(10 * 1024 * 1024)]
+    public async Task<ActionResult<ImportacaoResultadoDto>> ImportarCsv(IFormFile arquivo)
+    {
+        if (arquivo == null || arquivo.Length == 0)
+            return BadRequest("Arquivo não enviado");
+
+        var resultado = new ImportacaoResultadoDto();
+        var numerosExistentes = await _db.OrdensVenda.Select(o => o.Numero).ToHashSetAsync();
+        var produtos = await _db.Produtos.Where(p => p.Ativo).ToDictionaryAsync(p => p.Codigo, p => p.Id);
+
+        using var reader = new StreamReader(arquivo.OpenReadStream(), Encoding.UTF8);
+        var linhaNum = 0;
+
+        while (!reader.EndOfStream)
+        {
+            var linha = await reader.ReadLineAsync();
+            linhaNum++;
+            if (linhaNum == 1 || string.IsNullOrWhiteSpace(linha)) continue; // header
+
+            var cols = linha.Split(';');
+            if (cols.Length < 8)
+            {
+                resultado.Erros++;
+                resultado.ListaErros.Add(new ImportacaoErroDto { Linha = linhaNum, Motivo = $"Linha com {cols.Length} colunas (mínimo 8)" });
+                continue;
+            }
+
+            var numero = cols[0].Trim();
+            var produtoCodigo = cols[1].Trim();
+            var quantidadeStr = cols[2].Trim();
+            var clienteNome = cols[3].Trim();
+            var clienteCnpj = cols[4].Trim();
+            var clienteRef = cols[5].Trim();
+            var emissaoStr = cols[6].Trim();
+            var entregaStr = cols[7].Trim();
+            var obs = cols.Length > 8 ? cols[8].Trim() : null;
+
+            // Duplicata
+            if (numerosExistentes.Contains(numero))
+            {
+                resultado.Duplicadas++;
+                continue;
+            }
+
+            // Produto
+            if (!produtos.TryGetValue(produtoCodigo, out var idProduto))
+            {
+                resultado.Erros++;
+                resultado.ListaErros.Add(new ImportacaoErroDto { Linha = linhaNum, Motivo = $"Produto '{produtoCodigo}' não encontrado" });
+                continue;
+            }
+
+            // Quantidade
+            if (!decimal.TryParse(quantidadeStr, NumberStyles.Any, CultureInfo.InvariantCulture, out var qtd) || qtd <= 0)
+            {
+                resultado.Erros++;
+                resultado.ListaErros.Add(new ImportacaoErroDto { Linha = linhaNum, Motivo = $"Quantidade inválida: '{quantidadeStr}'" });
+                continue;
+            }
+
+            // Datas
+            if (!DateOnly.TryParse(emissaoStr, out var emissao))
+            {
+                resultado.Erros++;
+                resultado.ListaErros.Add(new ImportacaoErroDto { Linha = linhaNum, Motivo = $"Data emissão inválida: '{emissaoStr}'" });
+                continue;
+            }
+            if (!DateOnly.TryParse(entregaStr, out var entrega))
+            {
+                resultado.Erros++;
+                resultado.ListaErros.Add(new ImportacaoErroDto { Linha = linhaNum, Motivo = $"Data entrega inválida: '{entregaStr}'" });
+                continue;
+            }
+
+            var ov = new OrdemVenda
+            {
+                Numero = numero,
+                IdProduto = idProduto,
+                QuantidadeKg = qtd,
+                ClienteNome = clienteNome,
+                ClienteCnpj = string.IsNullOrEmpty(clienteCnpj) ? null : clienteCnpj,
+                ClienteRef = string.IsNullOrEmpty(clienteRef) ? null : clienteRef,
+                DataEmissao = emissao,
+                DataEntrega = entrega,
+                Observacoes = obs,
+                Status = "ABERTA"
+            };
+            _db.OrdensVenda.Add(ov);
+            numerosExistentes.Add(numero);
+            resultado.Importadas++;
+        }
+
+        if (resultado.Importadas > 0)
+            await _db.SaveChangesAsync();
+
+        return Ok(resultado);
+    }
+
+    // ── IMPORTAÇÃO VIA API EXTERNA ────────────────────────────────
+    [HttpPost("importar-api")]
+    public async Task<ActionResult<ImportacaoResultadoDto>> ImportarApi()
+    {
+        var cfg = await _db.ConfiguracaoIntegracao.FindAsync(1);
+        if (cfg == null || cfg.ModalidadeAtiva != "API")
+            return BadRequest("Integração API não está configurada/ativa");
+
+        if (string.IsNullOrEmpty(cfg.ApiUrl))
+            return BadRequest("URL da API não configurada");
+
+        var resultado = new ImportacaoResultadoDto();
+
+        try
+        {
+            var client = _httpFactory.CreateClient();
+            client.Timeout = TimeSpan.FromSeconds(30);
+
+            // Auth header
+            if (!string.IsNullOrEmpty(cfg.ApiHeaderAuthTipo) && !string.IsNullOrEmpty(cfg.ApiHeaderAuthValor))
+            {
+                switch (cfg.ApiHeaderAuthTipo.ToUpper())
+                {
+                    case "BEARER":
+                        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", cfg.ApiHeaderAuthValor);
+                        break;
+                    case "API_KEY":
+                        client.DefaultRequestHeaders.Add("X-Api-Key", cfg.ApiHeaderAuthValor);
+                        break;
+                    case "BASIC":
+                        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", cfg.ApiHeaderAuthValor);
+                        break;
+                }
+            }
+
+            HttpResponseMessage response;
+            if (cfg.ApiMetodo?.ToUpper() == "POST")
+            {
+                var bodyContent = cfg.ApiBodyParams ?? "{}";
+                response = await client.PostAsync(cfg.ApiUrl, new StringContent(bodyContent, Encoding.UTF8, "application/json"));
+            }
+            else
+            {
+                response = await client.GetAsync(cfg.ApiUrl);
+            }
+
+            if (!response.IsSuccessStatusCode)
+                return BadRequest($"API retornou status {(int)response.StatusCode}: {response.ReasonPhrase}");
+
+            var json = await response.Content.ReadAsStringAsync();
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+            var items = JsonSerializer.Deserialize<List<OvApiItem>>(json, options);
+
+            if (items == null || items.Count == 0)
+                return Ok(resultado);
+
+            var numerosExistentes = await _db.OrdensVenda.Select(o => o.Numero).ToHashSetAsync();
+            var produtos = await _db.Produtos.Where(p => p.Ativo).ToDictionaryAsync(p => p.Codigo, p => p.Id);
+
+            var linhaNum = 0;
+            foreach (var item in items)
+            {
+                linhaNum++;
+
+                if (string.IsNullOrEmpty(item.Numero))
+                {
+                    resultado.Erros++;
+                    resultado.ListaErros.Add(new ImportacaoErroDto { Linha = linhaNum, Motivo = "Número da OV vazio" });
+                    continue;
+                }
+
+                if (numerosExistentes.Contains(item.Numero))
+                {
+                    resultado.Duplicadas++;
+                    continue;
+                }
+
+                if (!produtos.TryGetValue(item.ProdutoCodigo ?? "", out var idProduto))
+                {
+                    resultado.Erros++;
+                    resultado.ListaErros.Add(new ImportacaoErroDto { Linha = linhaNum, Motivo = $"Produto '{item.ProdutoCodigo}' não encontrado" });
+                    continue;
+                }
+
+                if (item.QuantidadeKg <= 0)
+                {
+                    resultado.Erros++;
+                    resultado.ListaErros.Add(new ImportacaoErroDto { Linha = linhaNum, Motivo = "Quantidade inválida" });
+                    continue;
+                }
+
+                var ov = new OrdemVenda
+                {
+                    Numero = item.Numero,
+                    IdProduto = idProduto,
+                    QuantidadeKg = item.QuantidadeKg,
+                    ClienteNome = item.ClienteNome ?? "N/I",
+                    ClienteCnpj = item.ClienteCnpj,
+                    ClienteRef = item.ClienteRef,
+                    DataEmissao = item.DataEmissao,
+                    DataEntrega = item.DataEntrega,
+                    Observacoes = item.Observacoes,
+                    Status = "ABERTA"
+                };
+                _db.OrdensVenda.Add(ov);
+                numerosExistentes.Add(item.Numero);
+                resultado.Importadas++;
+            }
+
+            if (resultado.Importadas > 0)
+                await _db.SaveChangesAsync();
+        }
+        catch (TaskCanceledException)
+        {
+            return BadRequest("Timeout ao conectar na API externa (limite: 30s)");
+        }
+        catch (HttpRequestException ex)
+        {
+            return BadRequest($"Erro ao conectar na API externa: {ex.Message}");
+        }
+
+        return Ok(resultado);
+    }
+
+    private class OvApiItem
+    {
+        public string? Numero { get; set; }
+        public string? ProdutoCodigo { get; set; }
+        public decimal QuantidadeKg { get; set; }
+        public string? ClienteNome { get; set; }
+        public string? ClienteCnpj { get; set; }
+        public string? ClienteRef { get; set; }
+        public DateOnly DataEmissao { get; set; }
+        public DateOnly DataEntrega { get; set; }
+        public string? Observacoes { get; set; }
     }
 }
